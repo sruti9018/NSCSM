@@ -122,7 +122,7 @@ public class EmailService {
             String html = renderUploadConfirmationTemplate(form, fileNames);
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setFrom(FROM_EMAIL);
+            helper.setFrom(fromEmail);
             helper.setTo(form.getFromEmail().trim());
             String subj = form.getSubjectto() != null && !form.getSubjectto().isBlank() ? form.getSubjectto() : "File Dispatch";
             helper.setSubject("[NCSCM Alert] Upload Confirmed: " + subj);
@@ -158,7 +158,7 @@ public class EmailService {
             String html = renderDownloadAlertTemplate(subject, files, downloaderUser, downloaderIp, userAgent, expireTime);
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setFrom(FROM_EMAIL);
+            helper.setFrom(fromEmail);
             helper.setTo(uploaderEmail.trim());
             helper.setSubject("[NCSCM Alert] File Downloaded: " + (fileName != null ? fileName : "Secure Document"));
             helper.setText(html, true);
@@ -198,7 +198,7 @@ public class EmailService {
             String html = renderDownloadAlertTemplate(subject, fileNames, downloaderUser, downloaderIp, userAgent, expireTime);
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setFrom(FROM_EMAIL);
+            helper.setFrom(fromEmail);
             helper.setTo(uploaderEmail.trim());
             String countInfo = (fileNames != null ? fileNames.size() : 0) + " Document(s)";
             helper.setSubject("[NCSCM Alert] Files Downloaded in ZIP Archive: " + countInfo);
@@ -233,7 +233,7 @@ public class EmailService {
             String html = renderExpiryAlertTemplate(form, isPurged);
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setFrom(FROM_EMAIL);
+            helper.setFrom(fromEmail);
             helper.setTo(form.getFromEmail().trim());
             String prefix = isPurged ? "[NCSCM Notice] Transfer Expired & Purged: " : "[NCSCM Warning] Transfer Expiring Soon: ";
             String subj = form.getSubjectto() != null && !form.getSubjectto().isBlank() ? form.getSubjectto() : "File Transfer";
@@ -256,7 +256,7 @@ public class EmailService {
     /** Legacy plain text fallback */
     public void sendSimpleEmail(String to, String cc, String subject, String body) {
         SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(FROM_EMAIL);
+        message.setFrom(fromEmail);
         String[] toArr = parseEmailAddresses(to);
         if (toArr.length > 0) {
             message.setTo(toArr);

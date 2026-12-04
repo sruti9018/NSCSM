@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Directory - NCSCM Enterprise</title>
+    <th:block th:replace="~{_layout :: head-resources}"></th:block>
+</head>
+<body class="bg-background text-foreground antialiased font-sans">
+
+    <div th:replace="~{_layout :: header}"></div>
+
+    <div class="app-container">
+        <!-- Aside navigation provided by Thymeleaf -->
+        <aside th:replace="~{_layout :: sidebar('users')}"></aside>
+
+        <div class="main-content">
+            <!-- Coss UI Breadcrumb Component -->
+            <nav aria-label="breadcrumb" class="mb-2">
+                <ol class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                    <li><a th:href="@{/dashboard}" class="hover:text-foreground transition-colors">Portal</a></li>
+                    <li>
+                        <svg class="w-3.5 h-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </li>
+                    <li class="font-medium text-foreground">User Directory</li>
+                </ol>
+            </nav>
+
+            <!-- Page Header (Minimal Coss UI) -->
+            <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h1 class="text-xl font-semibold tracking-tight text-foreground">User Directory</h1>
+                    <p class="text-xs text-muted-foreground mt-0.5">Manage authenticated portal users and permissions.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a th:href="@{/register}" class="coss-btn coss-btn-default coss-btn-sm">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>Add User</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Coss UI Card & Table Component (Allow dropdown overflow) -->
+            <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm mb-8 pb-10">
+                <div class="flex items-center justify-between p-6 border-b border-border bg-card">
+                    <div>
+                        <h3 class="text-base font-semibold leading-none tracking-tight text-foreground">Active Directory Accounts</h3>
+                        <p class="text-xs text-muted-foreground mt-1">Authorized personnel with active session rights.</p>
+                    </div>
+                    <span class="inline-flex items-center rounded-md border border-border bg-secondary/60 px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">Directory Verified</span>
+                </div>
+                
+                <div class="relative w-full overflow-x-auto">
+                    <table class="w-full caption-bottom text-sm">
+                        <thead class="[&_tr]:border-b bg-muted/40">
+                            <tr class="border-b transition-colors">
+                                <th class="h-10 px-6 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">Member Identity</th>
+                                <th class="h-10 px-6 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">Role</th>
+                                <th class="h-10 px-6 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">Contact Mobile</th>
+                                <th class="h-10 px-6 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">Email Address</th>
+                                <th class="h-10 px-6 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">Gender</th>
+                                <th class="h-10 px-6 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">Status</th>
+                                <th class="h-10 px-6 text-right align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="[&_tr:last-child]:border-0 divide-y divide-border">
+                            <tr th:each="user : ${users}" class="border-b transition-colors hover:bg-muted/50">
+                                <td class="p-6 align-middle whitespace-nowrap">
+                                    <div class="flex items-center gap-3">
+                                        <div class="relative flex h-9 w-9 shrink-0 overflow-hidden rounded-full border border-border bg-secondary">
+                                            <span class="flex h-full w-full items-center justify-center rounded-full font-semibold text-xs text-foreground" th:text="${user.fullname != null ? #strings.substring(user.fullname, 0, 1).toUpperCase() : 'U'}">U</span>
+                                        </div>
+                                        <div>
+                                             <div class="font-medium text-foreground text-sm" th:text="${user.fullname}">Full Name</div>
+                                             <div class="text-xs text-muted-foreground font-sans" th:text="'@' + ${user.username}">@username</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="p-6 align-middle whitespace-nowrap">
+                                    <span th:if="${user.roll_ == 'admin'}" class="inline-flex items-center rounded-md border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">admin</span>
+                                    <span th:unless="${user.roll_ == 'admin'}" class="inline-flex items-center rounded-md border border-border bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground" th:text="${user.roll_ != null ? user.roll_ : 'users'}">users</span>
+                                </td>
+                                <td class="p-6 align-middle whitespace-nowrap text-xs font-medium text-foreground/85" th:text="${user.mobile}">9042216749</td>
+                                <td class="p-6 align-middle whitespace-nowrap text-xs font-medium text-foreground/85" th:text="${user.email}">abc@gmail.com</td>
+                                <td class="p-6 align-middle whitespace-nowrap">
+                                    <span class="inline-flex items-center rounded-md border border-border bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground" th:text="${user.gender}">Male</span>
+                                </td>
+                                <td class="p-6 align-middle whitespace-nowrap">
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                                        <span>Active</span>
+                                    </span>
+                                </td>
+                                <td class="p-6 align-middle text-right whitespace-nowrap">
+                                    <div class="relative inline-block text-left dropdown-container">
+                                        <!-- Three Dot Action Button (Coss UI Button) -->
+                                        <button type="button" 
+                                                th:data-target="'dropdown-' + ${user.username}"
+                                                onclick="toggleUserDropdown(event, this.getAttribute('data-target'))"
+                                                class="coss-btn coss-btn-ghost coss-btn-sm h-8 w-8 p-0 rounded-md hover:bg-secondary text-muted-foreground hover:text-foreground cursor-pointer" 
+                                                aria-label="User Options"
+                                                title="View Logins & Storage Details">
+                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <circle cx="12" cy="12" r="1.5"></circle>
+                                                <circle cx="19" cy="12" r="1.5"></circle>
+                                                <circle cx="5" cy="12" r="1.5"></circle>
+                                            </svg>
+                                        </button>
+
+                                        <!-- Dropdown Menu -->
+                                        <div th:id="'dropdown-' + ${user.username}" 
+                                             class="user-dropdown-menu hidden absolute right-0 z-30 mt-1.5 w-60 origin-top-right rounded-lg border border-border bg-card p-1 shadow-lg text-left animate-in fade-in zoom-in-95 duration-100">
+                                            <div class="px-3 py-2 border-b border-border">
+                                                <div class="text-xs font-semibold text-foreground truncate" th:text="${user.fullname}">Full Name</div>
+                                                <div class="text-[11px] text-muted-foreground font-mono truncate" th:text="'@' + ${user.username}">@username</div>
+                                            </div>
+                                            <div class="py-1">
+                                                <a th:href="@{'/useroverview?username=' + ${user.username}}" 
+                                                   class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs font-medium text-foreground hover:bg-secondary transition-colors cursor-pointer text-left">
+                                                    <svg class="h-3.5 w-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+                                                    <span>Storage &amp; Login Details</span>
+                                                </a>
+                                                <a th:href="@{'/loginlogs?search=' + ${user.username}}" 
+                                                   class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs font-medium text-foreground hover:bg-secondary transition-colors cursor-pointer text-left">
+                                                    <svg class="h-3.5 w-3.5 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+                                                    <span>Full Session History &rarr;</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(users)}">
+                                <td colspan="7" class="p-12 text-center">
+                                    <div class="flex flex-col items-center justify-center">
+                                        <div class="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-muted-foreground mb-3">
+                                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                                        </div>
+                                        <h3 class="text-sm font-semibold text-foreground">No registered users in directory</h3>
+                                        <p class="text-xs text-muted-foreground mt-1">Users added via registration will appear here automatically.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div th:replace="~{_layout :: footer}"></div>
+
+    <script>
+        function toggleUserDropdown(evt, menuId) {
+            evt.stopPropagation();
+            const menu = document.getElementById(menuId);
+            const allMenus = document.querySelectorAll('.user-dropdown-menu');
+            allMenus.forEach(m => {
+                if (m !== menu) m.classList.add('hidden');
+            });
+            if (menu) {
+                const isHidden = menu.classList.contains('hidden');
+                if (isHidden) {
+                    menu.classList.remove('hidden');
+                    const btn = evt.currentTarget;
+                    const btnRect = btn.getBoundingClientRect();
+                    const spaceBelow = window.innerHeight - btnRect.bottom;
+                    const menuHeight = 140;
+
+                    if (spaceBelow < menuHeight + 20) {
+                        // Open UPWARDS above the button (drop-up)
+                        menu.style.top = 'auto';
+                        menu.style.bottom = '100%';
+                        menu.style.marginTop = '0';
+                        menu.style.marginBottom = '6px';
+                        menu.classList.remove('origin-top-right');
+                        menu.classList.add('origin-bottom-right');
+                    } else {
+                        // Open DOWNWARDS below the button
+                        menu.style.bottom = 'auto';
+                        menu.style.top = '100%';
+                        menu.style.marginTop = '6px';
+                        menu.style.marginBottom = '0';
+                        menu.classList.remove('origin-bottom-right');
+                        menu.classList.add('origin-top-right');
+                    }
+                } else {
+                    menu.classList.add('hidden');
+                }
+            }
+        }
+
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.user-dropdown-menu').forEach(m => m.classList.add('hidden'));
+        });
+    </script>
+
+</body>
+</html>

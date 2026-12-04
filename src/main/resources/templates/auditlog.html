@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Log - NCSCM Enterprise</title>
+    <th:block th:replace="~{_layout :: head-resources}"></th:block>
+</head>
+<body class="bg-background text-foreground antialiased font-sans">
+
+    <div th:replace="~{_layout :: header}"></div>
+
+    <div class="app-container">
+        <aside th:replace="~{_layout :: sidebar('auditlog')}"></aside>
+
+        <div class="main-content">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-2">
+                <ol class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                    <li><a th:href="@{/dashboard}" class="hover:text-foreground transition-colors">Portal</a></li>
+                    <li>
+                        <svg class="w-3.5 h-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </li>
+                    <li class="font-medium text-foreground">Audit Log</li>
+                </ol>
+            </nav>
+
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-2xl border border-violet-100 bg-gradient-to-r from-violet-50/80 via-purple-50/30 to-white p-6 sm:p-7 shadow-xs mb-5 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div class="max-w-xl z-10">
+                    <h1 class="text-2xl font-bold tracking-tight text-foreground">Audit Log</h1>
+                    <p class="text-sm text-muted-foreground mt-1 leading-relaxed">Immutable record of all system events — logins, file transfers, and user management activities.</p>
+                </div>
+                <div class="flex-shrink-0 flex items-center justify-center md:justify-end pr-2">
+                    <svg class="h-28 sm:h-36 w-auto text-violet-200 opacity-60" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="20" y="10" width="80" height="100" rx="8" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+                        <rect x="32" y="30" width="56" height="6" rx="3" fill="#8b5cf6" opacity="0.4"/>
+                        <rect x="32" y="45" width="40" height="4" rx="2" fill="#8b5cf6" opacity="0.3"/>
+                        <rect x="32" y="58" width="48" height="4" rx="2" fill="#8b5cf6" opacity="0.3"/>
+                        <rect x="32" y="71" width="36" height="4" rx="2" fill="#8b5cf6" opacity="0.3"/>
+                        <rect x="32" y="84" width="44" height="4" rx="2" fill="#8b5cf6" opacity="0.3"/>
+                        <circle cx="90" cy="85" r="20" fill="#7c3aed" opacity="0.9"/>
+                        <path d="M83 85l5 5 9-9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- KPI Summary Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                <div class="rounded-xl border border-violet-100 bg-gradient-to-b from-violet-50/50 to-card p-5 shadow-xs flex flex-col justify-between border-l-4 border-l-violet-500">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-violet-900">Total Events</span>
+                    <div class="text-2xl font-bold tracking-tight text-foreground mt-2" th:text="${totalLogs}">0</div>
+                    <div class="text-xs text-muted-foreground mt-1">All logged activity</div>
+                </div>
+                <div class="rounded-xl border border-sky-100 bg-gradient-to-b from-sky-50/50 to-card p-5 shadow-xs flex flex-col justify-between border-l-4 border-l-sky-500">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-sky-900">Auth Events</span>
+                    <div class="text-2xl font-bold tracking-tight text-foreground mt-2" th:text="${authCount}">0</div>
+                    <div class="text-xs text-muted-foreground mt-1">Login / logout activity</div>
+                </div>
+                <div class="rounded-xl border border-emerald-100 bg-gradient-to-b from-emerald-50/50 to-card p-5 shadow-xs flex flex-col justify-between border-l-4 border-l-emerald-500">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-900">Transfers</span>
+                    <div class="text-2xl font-bold tracking-tight text-foreground mt-2" th:text="${transferCount}">0</div>
+                    <div class="text-xs text-muted-foreground mt-1">File dispatch events</div>
+                </div>
+                <div class="rounded-xl border border-rose-100 bg-gradient-to-b from-rose-50/50 to-card p-5 shadow-xs flex flex-col justify-between border-l-4 border-l-rose-500">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-rose-900">Failed Events</span>
+                    <div class="text-2xl font-bold tracking-tight text-foreground mt-2" th:text="${failedCount}">0</div>
+                    <div class="text-xs text-muted-foreground mt-1">Rejected / blocked actions</div>
+                </div>
+            </div>
+
+            <!-- Filter & Search Toolbar -->
+            <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm overflow-hidden mb-8">
+                <form th:action="@{/auditlog}" method="get" class="p-4 border-b border-border flex flex-col sm:flex-row sm:items-center gap-3 bg-muted/20">
+                    <!-- Search -->
+                    <div class="relative flex-1">
+                        <svg class="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <input type="text" name="search" th:value="${currentSearch}" placeholder="Search actor, action, details, IP..." class="flex h-9 w-full rounded-md border border-input bg-background pl-9 pr-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
+                    </div>
+                    <!-- Module Filter -->
+                    <select name="module" class="flex h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
+                        <option value="ALL" th:selected="${currentModule == 'ALL'}">All Modules</option>
+                        <option value="AUTH" th:selected="${currentModule == 'AUTH'}">Auth</option>
+                        <option value="FILE_TRANSFER" th:selected="${currentModule == 'FILE_TRANSFER'}">File Transfer</option>
+                        <option value="USER_MGMT" th:selected="${currentModule == 'USER_MGMT'}">User Management</option>
+                    </select>
+                    <!-- Status Filter -->
+                    <select name="status" class="flex h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
+                        <option value="ALL" th:selected="${currentStatus == 'ALL'}">All Statuses</option>
+                        <option value="SUCCESS" th:selected="${currentStatus == 'SUCCESS'}">Success</option>
+                        <option value="FAILED" th:selected="${currentStatus == 'FAILED'}">Failed</option>
+                    </select>
+                    <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-md text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 shadow-xs transition-colors">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        Filter
+                    </button>
+                    <a th:href="@{/auditlog}" class="inline-flex items-center justify-center gap-1.5 rounded-md text-xs font-medium border border-border bg-white text-foreground hover:bg-secondary h-9 px-4 shadow-xs transition-colors">
+                        Clear
+                    </a>
+                </form>
+
+                <!-- Table -->
+                <div class="relative w-full overflow-auto">
+                    <table class="w-full caption-bottom text-sm">
+                        <thead class="[&_tr]:border-b bg-muted/40">
+                            <tr class="border-b transition-colors">
+                                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">ID</th>
+                                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">Timestamp</th>
+                                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">Actor</th>
+                                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">Action</th>
+                                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">Module</th>
+                                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">Status</th>
+                                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">IP Address</th>
+                                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody class="[&_tr:last-child]:border-0 divide-y divide-border">
+                            <!-- Empty state -->
+                            <tr th:if="${#lists.isEmpty(logs)}">
+                                <td colspan="8" class="p-10 text-center text-sm text-muted-foreground">
+                                    <div class="flex flex-col items-center justify-center gap-3">
+                                        <svg class="w-10 h-10 text-muted-foreground/30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+                                            <rect x="9" y="3" width="6" height="4" rx="2"></rect>
+                                        </svg>
+                                        <span class="font-medium text-foreground">No audit events recorded yet</span>
+                                        <span class="text-xs">Events will appear here after system actions (logins, file uploads, registrations).</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- Data rows -->
+                            <tr th:each="log : ${logs}" class="border-b transition-colors hover:bg-muted/40">
+                                <!-- ID -->
+                                <td class="p-4 align-middle whitespace-nowrap">
+                                    <span class="font-mono text-xs font-semibold text-foreground" th:text="${log.id}">1</span>
+                                </td>
+                                <!-- Timestamp -->
+                                <td class="p-4 align-middle whitespace-nowrap text-xs text-muted-foreground font-mono" th:text="${#temporals.format(log.timestamp, 'dd MMM yyyy HH:mm:ss')}">12 Nov 2026 14:30:00</td>
+                                <!-- Actor -->
+                                <td class="p-4 align-middle whitespace-nowrap">
+                                    <div class="flex items-center gap-2">
+                                        <div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-violet-50 border border-violet-100 text-violet-700 font-semibold text-xs uppercase"
+                                             th:text="${log.actor != null and #strings.length(log.actor) >= 1 ? #strings.substring(log.actor, 0, 1) : 'S'}">U</div>
+                                        <span class="text-xs font-medium text-foreground" th:text="${log.actor != null ? log.actor : 'System'}">admin</span>
+                                    </div>
+                                </td>
+                                <!-- Action -->
+                                <td class="p-4 align-middle whitespace-nowrap">
+                                    <span class="font-mono text-xs text-foreground/80 tracking-tight" th:text="${log.action}">USER_LOGIN</span>
+                                </td>
+                                <!-- Module -->
+                                <td class="p-4 align-middle whitespace-nowrap">
+                                    <span th:if="${log.module == 'AUTH'}" class="inline-flex items-center rounded-md border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-700">Auth</span>
+                                    <span th:if="${log.module == 'FILE_TRANSFER'}" class="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">File Transfer</span>
+                                    <span th:if="${log.module == 'USER_MGMT'}" class="inline-flex items-center rounded-md border border-border bg-secondary px-2 py-0.5 text-xs font-semibold text-foreground">User Mgmt</span>
+                                    <span th:if="${log.module != 'AUTH' and log.module != 'FILE_TRANSFER' and log.module != 'USER_MGMT'}" class="inline-flex items-center rounded-md border border-border bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground" th:text="${log.module}">System</span>
+                                </td>
+                                <!-- Status -->
+                                <td class="p-4 align-middle whitespace-nowrap">
+                                    <span th:if="${log.status == 'SUCCESS'}" class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        Success
+                                    </span>
+                                    <span th:if="${log.status == 'FAILED'}" class="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                        Failed
+                                    </span>
+                                    <span th:if="${log.status != 'SUCCESS' and log.status != 'FAILED'}" class="inline-flex items-center rounded-md border border-border bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground" th:text="${log.status}">Info</span>
+                                </td>
+                                <!-- IP -->
+                                <td class="p-4 align-middle whitespace-nowrap text-xs font-mono text-muted-foreground" th:text="${log.ipAddress != null ? log.ipAddress : '—'}">127.0.0.1</td>
+                                <!-- Details -->
+                                <td class="p-4 align-middle text-xs text-muted-foreground max-w-xs truncate" th:text="${log.details != null ? log.details : '—'}">Event details here</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Footer count -->
+                <div class="p-3 border-t border-border bg-muted/10 text-xs text-muted-foreground text-right" th:if="${not #lists.isEmpty(logs)}">
+                    Showing <span class="font-semibold text-foreground" th:text="${#lists.size(logs)}">0</span> event(s)
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div th:replace="~{_layout :: footer}"></div>
+
+</body>
+</html>
+

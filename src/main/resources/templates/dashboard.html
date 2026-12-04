@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Portal Dashboard - NCSCM</title>
+    <th:block th:replace="~{_layout :: head-resources}"></th:block>
+</head>
+<body class="bg-background text-foreground antialiased font-sans">
+
+    <div th:replace="~{_layout :: header}"></div>
+
+    <div class="app-container">
+        <!-- Aside Navigation from Thymeleaf -->
+        <aside th:replace="~{_layout :: sidebar('dashboard')}"></aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Coss UI Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-2">
+                <ol class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                    <li><a th:href="@{/dashboard}" class="hover:text-foreground transition-colors">Portal</a></li>
+                    <li>
+                        <svg class="w-3.5 h-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </li>
+                    <li class="font-medium text-foreground">Dashboard</li>
+                </ol>
+            </nav>
+
+            <!-- Page Header (Minimal Coss UI) -->
+            <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h1 class="text-xl font-semibold tracking-tight text-foreground">Dashboard</h1>
+                    <p class="text-xs text-muted-foreground mt-0.5" id="liveDate">Overview of files, transfers, and system status.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a th:href="@{/uploadform}" class="coss-btn coss-btn-default coss-btn-sm">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>New Transfer</span>
+                    </a>
+                    <a th:href="@{/multipleupload}" class="coss-btn coss-btn-outline coss-btn-sm">
+                        <span>Multiple Files</span>
+                    </a>
+                    <a th:href="@{/viewfile}" class="coss-btn coss-btn-ghost coss-btn-sm">
+                        <span>Transfer Logs</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Coss UI Metric Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <!-- Card 1: Total Transfers -->
+                <div class="rounded-xl border border-border bg-card p-4 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-muted-foreground">Total Transfers</span>
+                        <svg class="h-4 w-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                    </div>
+                    <div class="mt-2 text-2xl font-bold tracking-tight text-foreground" th:text="${totalTransfers != null ? totalTransfers : 0}">0</div>
+                </div>
+
+                <!-- Card 2: Active Users -->
+                <div class="rounded-xl border border-border bg-card p-4 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-muted-foreground">Registered Users</span>
+                        <svg class="h-4 w-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                    </div>
+                    <div class="mt-2 text-2xl font-bold tracking-tight text-foreground" th:text="${totalUsers != null ? totalUsers : 0}">0</div>
+                </div>
+
+                <!-- Card 3: Storage Quota -->
+                <div class="rounded-xl border border-border bg-card p-4 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-muted-foreground">Your Storage Quota</span>
+                        <span class="text-xs font-semibold text-foreground">10.00 GB</span>
+                    </div>
+                    <div class="mt-2 text-xl font-bold tracking-tight text-foreground">
+                        <span th:text="${currentUserStorage != null ? currentUserStorage.formattedUsed : '0.00 B'}">0.00 B</span>
+                        <span class="text-xs font-normal text-muted-foreground" th:text="${'(' + (currentUserStorage != null ? currentUserStorage.usedPercentage : 0) + '%)'}">(0%)</span>
+                    </div>
+                </div>
+
+                <!-- Card 4: Active Sessions -->
+                <div class="rounded-xl border border-border bg-card p-4 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-muted-foreground">Active Sessions</span>
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        </span>
+                    </div>
+                    <div class="mt-2 text-2xl font-bold tracking-tight text-foreground" th:text="${activeSessionsCount != null ? activeSessionsCount : 1}">1</div>
+                </div>
+            </div>
+
+            <!-- Coss UI Card Component for Recent Activity Table -->
+            <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm overflow-hidden mb-8">
+                <div class="flex flex-col space-y-1.5 p-6 border-b border-border">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-semibold text-base leading-none tracking-tight">Recent Activity</h3>
+                            <p class="text-xs text-muted-foreground mt-1">Audit log of latest project payloads and transfers.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coss UI Table Component with Clean Real Transfer Data -->
+                <div class="relative w-full overflow-auto">
+                    <table class="w-full caption-bottom text-sm">
+                        <thead class="[&_tr]:border-b bg-muted/40">
+                            <tr class="border-b transition-colors">
+                                <th class="h-10 px-6 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider">Transfer ID</th>
+                                <th class="h-10 px-6 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider">Sender & Recipient</th>
+                                <th class="h-10 px-6 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider">Subject & File</th>
+                                <th class="h-10 px-6 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider">Current Status</th>
+                                <th class="h-10 px-6 text-right align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="[&_tr:last-child]:border-0 divide-y divide-border">
+                            <tr th:if="${#lists.isEmpty(recentTransfers)}">
+                                <td colspan="5" class="p-8 text-center text-sm text-muted-foreground">
+                                    <div class="flex flex-col items-center justify-center gap-2">
+                                        <svg class="w-8 h-8 text-muted-foreground/40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                            <polyline points="14 2 14 8 20 8"></polyline>
+                                        </svg>
+                                        <span>No transfer records recorded yet. Initiate a new transfer to populate this audit log.</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:each="form : ${recentTransfers}" class="border-b transition-colors hover:bg-muted/50">
+                                <td class="p-6 align-middle whitespace-nowrap">
+                                    <span class="text-xs font-semibold text-foreground tracking-tight" th:text="${form.id}">18</span>
+                                </td>
+                                <td class="p-6 align-middle">
+                                    <div class="flex items-center gap-3">
+                                        <div class="relative flex h-8 w-8 shrink-0 overflow-hidden rounded-full border border-border bg-emerald-50 text-emerald-800">
+                                            <span class="flex h-full w-full items-center justify-center rounded-full font-semibold text-xs uppercase" th:text="${form.fromEmail != null && #strings.length(form.fromEmail) >= 2 ? #strings.substring(form.fromEmail, 0, 2) : 'TR'}">TR</span>
+                                        </div>
+                                        <div>
+                                            <div class="font-medium text-foreground text-sm" th:text="${form.fromEmail}">sender@ncscm.res.in</div>
+                                            <div class="text-xs text-muted-foreground" th:text="${'To: ' + (form.emailto != null ? form.emailto : 'Direct Link')}">To: recipient@partner-agency.gov.in</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="p-6 align-middle">
+                                    <div class="font-medium text-foreground text-xs" th:text="${form.subjectto != null && !#strings.isEmpty(form.subjectto) ? form.subjectto : 'Encrypted Transfer'}">Survey Data</div>
+                                    <div class="text-xs text-muted-foreground truncate max-w-xs mt-0.5" th:text="${form.uploadFilePath}">payload.zip</div>
+                                </td>
+                                <td class="p-6 align-middle">
+                                    <span th:if="${form.expiretime == null || form.expiretime.isAfter(T(java.time.LocalDateTime).now())}" class="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                                        Active
+                                    </span>
+                                    <span th:if="${form.expiretime != null && form.expiretime.isBefore(T(java.time.LocalDateTime).now())}" class="inline-flex items-center rounded-md border border-zinc-200 bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-600">
+                                        Expired
+                                    </span>
+                                </td>
+                                <td class="p-6 align-middle text-right">
+                                    <a th:href="@{'/viewsinglefile/' + ${form.id}}" class="inline-flex items-center justify-center rounded-md text-xs font-medium border border-border bg-white text-foreground hover:bg-secondary h-8 px-3 shadow-xs cursor-pointer transition-colors">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Coss UI Card Component for Recent Logins & Logouts -->
+            <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm overflow-hidden mb-8">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between p-6 border-b border-border gap-2">
+                    <div class="space-y-1">
+                        <h3 class="font-semibold text-base leading-none tracking-tight flex items-center gap-2">
+                            <svg class="h-4 w-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+                            <span>Recent Logins &amp; Session Activity</span>
+                        </h3>
+                        <p class="text-xs text-muted-foreground">Recorded sign-ins and sign-outs with live session tracking.</p>
+                    </div>
+                    <a th:href="@{/loginlogs}" class="coss-btn coss-btn-outline coss-btn-sm self-start sm:self-auto">
+                        <span>View All Login Logs &rarr;</span>
+                    </a>
+                </div>
+
+                <div class="relative w-full overflow-auto">
+                    <table class="w-full caption-bottom text-sm">
+                        <thead class="[&_tr]:border-b bg-muted/40">
+                            <tr class="border-b transition-colors">
+                                <th class="h-10 px-6 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider">User</th>
+                                <th class="h-10 px-6 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider">Login Time</th>
+                                <th class="h-10 px-6 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider">Logout Time</th>
+                                <th class="h-10 px-6 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider">Duration</th>
+                                <th class="h-10 px-6 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="[&_tr:last-child]:border-0 divide-y divide-border">
+                            <tr th:each="ll : ${recentLoginLogs}" class="border-b transition-colors hover:bg-muted/50">
+                                <td class="p-4 px-6 align-middle whitespace-nowrap">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground font-semibold text-xs" th:text="${#strings.substring(ll.username, 0, 1).toUpperCase()}">U</div>
+                                        <div>
+                                            <div class="font-semibold text-foreground text-xs" th:text="${ll.username}">username</div>
+                                            <div class="text-[11px] text-muted-foreground" th:text="${ll.ipAddress}">127.0.0.1</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="p-4 px-6 align-middle whitespace-nowrap text-xs font-sans tabular-nums text-foreground" th:text="${ll.formattedLoginTime}">Nov 18, 2026 10:00:00</td>
+                                <td class="p-4 px-6 align-middle whitespace-nowrap text-xs font-sans tabular-nums text-foreground">
+                                    <span th:if="${ll.logoutTime != null}" th:text="${ll.formattedLogoutTime}">Nov 18, 2026 11:00:00</span>
+                                    <span th:unless="${ll.logoutTime != null}" class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                        <span>Active Session</span>
+                                    </span>
+                                </td>
+                                <td class="p-4 px-6 align-middle whitespace-nowrap text-xs font-medium text-foreground tracking-tight" th:text="${ll.duration}">45m</td>
+                                <td class="p-4 px-6 align-middle whitespace-nowrap">
+                                    <span th:if="${ll.status == 'ACTIVE'}" class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                        <span>ACTIVE</span>
+                                    </span>
+                                    <span th:unless="${ll.status == 'ACTIVE'}" class="inline-flex items-center rounded-full border border-border bg-secondary px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                                        LOGGED OUT
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div th:replace="~{_layout :: footer}"></div>
+
+    <script>
+        // Update live human-readable date header
+        const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+        document.getElementById('liveDate').textContent = new Date().toLocaleDateString('en-US', options);
+    </script>
+
+</body>
+</html>

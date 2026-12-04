@@ -1,0 +1,37 @@
+@font-face{font-family:Roobert;src:url('https://kortix.com/fonts/roobert/RoobertUprightsVF.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:'Roobert Mono';src:url('https://kortix.com/fonts/roobert/RoobertMonoUprightsVF.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+:root{
+  color-scheme:light;
+  --background:oklch(1 0 0);--pane:oklch(1 0 0);--surface:oklch(.9911 0 0);
+  --foreground:oklch(.2393 0 0);--card:oklch(.9672 0 0);--card-foreground:oklch(.2393 0 0);
+  --popover:oklch(1 0 0);--primary:oklch(.2393 0 0);--primary-foreground:oklch(1 0 0);
+  --secondary:oklch(.9461 0 0);--secondary-foreground:oklch(.2393 0 0);
+  --muted:oklch(.9461 0 0);--muted-foreground:oklch(.5103 0 0);--accent:oklch(.9672 0 0);
+  --border:oklch(.8953 0 0);--input:oklch(.9461 0 0);--ring:oklch(.669 .1837 248.8066);
+  --kortix-blue:oklch(.61 .177 252.624);--kortix-green:oklch(.48 .143 146.619);--kortix-red:oklch(.52 .202 24.745);
+  --radius:.625rem;--header-height:64px;--footer-height:52px;--sidebar-width:250px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{font-family:Roobert,ui-sans-serif,system-ui,sans-serif;background:var(--background);color:var(--foreground);letter-spacing:0}
+body{-webkit-font-smoothing:antialiased}
+body,.bg-background{background-color:var(--background)!important;color:var(--foreground)!important}
+.bg-card{background-color:var(--card)!important}.bg-muted\/30,.bg-muted\/40{background-color:var(--surface)!important}
+.bg-white{background-color:var(--background)!important}.bg-black{background-color:var(--foreground)!important}
+.text-foreground{color:var(--foreground)!important}.text-muted-foreground{color:var(--muted-foreground)!important}
+.text-white{color:var(--background)!important}.text-emerald-700,.text-emerald-600{color:var(--kortix-green)!important}
+.border-border,.border-input{border-color:var(--border)!important}.bg-secondary{background-color:var(--secondary)!important}
+.bg-emerald-50{background-color:color-mix(in oklch,var(--kortix-green) 10%,var(--background))!important}
+.app-header{background:color-mix(in oklch,var(--background) 92%,transparent)!important;border-color:var(--border)!important;backdrop-filter:blur(16px)}
+.app-sidebar{background:var(--card)!important;border-color:var(--border)!important}
+.app-footer{background:var(--foreground)!important;border-color:var(--foreground)!important}
+.main-content{padding:28px 32px!important}
+.coss-btn{border-radius:calc(var(--radius) - 2px)!important;font-family:Roobert,ui-sans-serif,sans-serif!important;box-shadow:none!important}
+.coss-btn-default{background:var(--foreground)!important;color:var(--background)!important}.coss-btn-default:hover{background:color-mix(in oklch,var(--foreground) 88%,transparent)!important}
+.coss-btn-outline{background:transparent!important;border-color:var(--border)!important;color:var(--foreground)!important}.coss-btn-outline:hover,.coss-btn-ghost:hover{background:var(--secondary)!important;color:var(--foreground)!important}
+.coss-btn-secondary{background:var(--secondary)!important;color:var(--foreground)!important}.coss-btn-ghost{color:var(--foreground)!important}
+input,select,textarea{font-family:Roobert,ui-sans-serif,sans-serif!important;background:var(--background)!important;color:var(--foreground)!important;border-color:var(--border)!important;border-radius:calc(var(--radius) - 2px)!important}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in oklch,var(--ring) 28%,transparent)!important;outline-offset:1px;border-color:var(--ring)!important}
+table{border-color:var(--border)!important}th{color:var(--muted-foreground)!important;background:var(--surface)!important;font-weight:500!important}td{border-color:var(--border)!important}
+.rounded-xl{border-radius:var(--radius)!important}.shadow-sm,.shadow-xs{box-shadow:0 1px 2px color-mix(in oklch,var(--foreground) 5%,transparent)!important}
+a{color:inherit}.nav-item-active{background:var(--secondary)!important;color:var(--foreground)!important}
+@media(max-width:768px){.main-content{margin-left:0!important;padding:20px 16px!important}.app-sidebar{display:none!important}}

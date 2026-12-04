@@ -1,0 +1,52 @@
+// @kortix/ui/theme: the typed theme API. theme.ts is server-safe;
+// ThemeScope is a client component.
+export {
+  THEME_COLOR_VARS,
+  themeToCss,
+  themeToCssVars,
+  type KortixTheme,
+  type ThemeColor,
+  type ThemeColors,
+  type ThemeCssVars,
+  type ThemeDurationStep,
+  type ThemeEasing,
+  type ThemeShadowStep,
+  type ThemeTextStep,
+} from './theme';
+export { ThemeScope, type ThemeScopeProps } from './theme-scope';
+export {
+  DEFAULT_WALLPAPER_ID,
+  WALLPAPERS,
+  getSelectableWallpaper,
+  getWallpaperById,
+  type PickerWallpaper,
+  type PickerWallpaperId,
+  type Wallpaper,
+} from './wallpapers';
+export {
+  CUSTOM_COLOR_PRESETS,
+  CUSTOM_PALETTES,
+  DEFAULT_CUSTOM_WALLPAPER,
+  DEFAULT_WALLPAPER_OPACITY,
+  GRADIENT_FINISHES,
+  GRADIENT_MAX_COLORS,
+  GRADIENT_MIN_COLORS,
+  GRADIENT_PATTERNS,
+  GRADIENT_PRESETS,
+  OPACITY_LIMITS,
+  customGradientConfig,
+  gradientColors,
+  nextCustomColor,
+  normalizeCustomWallpaper,
+  normalizePresetOverrides,
+  presetWithOverride,
+  randomCustomColors,
+  randomCustomWallpaper,
+  type CustomWallpaperConfig,
+  type GradientConfig,
+  type GradientFinish,
+  type GradientPattern,
+  type GradientWallpaperId,
+  type PresetOverride,
+  type PresetOverrides,
+} from './wallpaper-gradients';

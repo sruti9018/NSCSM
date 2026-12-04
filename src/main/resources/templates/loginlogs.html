@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <title>Login &amp; Session Ledger - NCSCM File Transfer Portal</title>
+    <div th:replace="~{_layout :: head-resources}"></div>
+</head>
+<body class="bg-background text-foreground antialiased font-sans">
+
+    <div th:replace="~{_layout :: header}"></div>
+    <div th:replace="~{_layout :: sidebar('loginlogs')}"></div>
+
+    <div class="app-container">
+        <div class="main-content">
+            
+            <!-- Page Header (Minimal Coss UI) -->
+            <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h1 class="text-xl font-semibold tracking-tight text-foreground">Login &amp; Session Ledger</h1>
+                    <p class="text-xs text-muted-foreground mt-0.5">Authentication history and active session records.</p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <a th:href="@{/loginlogs}" class="coss-btn coss-btn-outline coss-btn-sm" title="Refresh">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                        <span>Refresh</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Coss UI KPI Metric Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <!-- Total Logins Card -->
+                <div class="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-muted-foreground">Total Recorded Logins</span>
+                        <span class="flex h-8 w-8 items-center justify-center rounded-md bg-secondary text-foreground">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+                        </span>
+                    </div>
+                    <div class="mt-2 flex items-baseline gap-2">
+                        <span class="text-2xl font-bold tracking-tight text-foreground" th:text="${totalLogins}">0</span>
+                        <span class="text-[11px] text-muted-foreground font-medium">all-time events</span>
+                    </div>
+                </div>
+
+                <!-- Active Sessions Card -->
+                <div class="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-muted-foreground">Active Sessions</span>
+                        <span class="flex h-8 w-8 items-center justify-center rounded-md bg-emerald-50 text-emerald-600 border border-emerald-200">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        </span>
+                    </div>
+                    <div class="mt-2 flex items-baseline gap-2">
+                        <span class="text-2xl font-bold tracking-tight text-emerald-600" th:text="${activeSessions}">0</span>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
+                            <span class="relative flex h-2 w-2">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                            </span>
+                            <span>Live Now</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Storage Allocation Per User Card -->
+                <div class="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-muted-foreground">Storage Allocation</span>
+                        <span class="flex h-8 w-8 items-center justify-center rounded-md bg-secondary text-primary border border-border">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+                        </span>
+                    </div>
+                    <div class="mt-2 flex items-baseline gap-2">
+                        <span class="text-2xl font-bold tracking-tight text-foreground">10.00 GB</span>
+                        <span class="text-[11px] text-muted-foreground font-medium">per user</span>
+                    </div>
+                </div>
+
+                <!-- Active User Usage Card -->
+                <div class="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-muted-foreground">Your Storage Quota</span>
+                        <span class="flex h-8 w-8 items-center justify-center rounded-md bg-sky-50 text-sky-600 border border-sky-200">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                        </span>
+                    </div>
+                    <div class="mt-2 flex items-baseline gap-2">
+                        <span class="text-xl font-bold tracking-tight text-foreground" th:text="${currentUserStorage != null ? currentUserStorage.formattedUsed : '0.00 B'}">0.00 B</span>
+                        <span class="text-xs text-muted-foreground font-medium" th:text="${'/ 10.00 GB (' + (currentUserStorage != null ? currentUserStorage.usedPercentage : 0) + '%)'}">/ 10.00 GB (0%)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coss UI Section: File System Allocation of Storage (10 GB Per User Quota) -->
+            <div class="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-5 sm:p-6 mb-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-border pb-4 mb-4">
+                    <div class="space-y-1">
+                        <h2 class="text-base font-semibold text-foreground flex items-center gap-2">
+                            <svg class="h-4 w-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+                            <span>File System Allocation &amp; Storage Quota</span>
+                        </h2>
+                        <p class="text-xs text-muted-foreground">
+                            Every registered portal user is allocated an isolated 10 GB file system volume quota in storage repository (<code class="text-[11px] bg-muted px-1.5 py-0.5 rounded font-medium">C:/uploads/</code>).
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 self-start sm:self-auto">
+                        <span class="text-xs text-muted-foreground font-medium">Standard Allocation Policy:</span>
+                        <span class="inline-flex items-center rounded-md border border-input bg-background px-2.5 py-1 text-xs font-semibold text-foreground">
+                            10GB
+                        </span>
+                    </div>
+                </div>
+
+                <!-- User Storage Allocation Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div th:each="alloc : ${userStorageList}" class="rounded-lg border border-border bg-muted/20 p-4 space-y-3 hover:border-input transition-colors">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-semibold text-xs" th:text="${#strings.substring(alloc.username, 0, 1).toUpperCase()}">U</div>
+                                <div>
+                                    <div class="text-sm font-semibold text-foreground tracking-tight" th:text="${alloc.username}">username</div>
+                                    <div class="text-[11px] text-muted-foreground truncate max-w-[150px]" th:text="${alloc.fullname != null && !alloc.fullname.isEmpty() ? alloc.fullname : alloc.email}">User Fullname</div>
+                                </div>
+                            </div>
+                            <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                                  th:classappend="${alloc.healthStatus == 'HEALTHY' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : (alloc.healthStatus == 'WARNING' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-rose-50 text-rose-700 border border-rose-200')}"
+                                  th:text="${alloc.healthStatus}">
+                                HEALTHY
+                            </span>
+                        </div>
+
+                        <!-- Storage Metrics & Coss UI Progress Bar -->
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-xs font-sans tabular-nums tracking-tight">
+                                <span class="font-medium text-foreground">
+                                    <strong class="font-semibold text-foreground" th:text="${alloc.formattedUsed}">0.00 MB</strong> / 10.00 GB
+                                </span>
+                                <span class="font-semibold text-muted-foreground" th:text="${alloc.usedPercentage + '%'}">0%</span>
+                            </div>
+                            <!-- Coss UI Progress Component -->
+                            <div role="progressbar" aria-label="User storage allocation progress" aria-valuemin="0" aria-valuemax="100" th:aria-valuenow="${alloc.usedPercentage}" class="relative h-2 w-full overflow-hidden rounded-full bg-secondary">
+                                <div class="h-full bg-primary rounded-full transition-all duration-300 ease-in-out" th:style="${'width: ' + alloc.usedPercentage + '%;'}"></div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-1 border-t border-border/60 text-[11px] text-muted-foreground">
+                            <span>Remaining Free: <strong class="text-foreground font-semibold" th:text="${alloc.formattedFree}">10.00 GB</strong></span>
+                            <span>Files: <strong class="text-foreground font-semibold" th:text="${alloc.fileCount}">0</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coss UI Card: Login & Session Ledger Table -->
+            <div class="rounded-xl border border-border bg-card text-card-foreground shadow-xs overflow-hidden mb-8">
+                
+                <!-- Search & Filters Toolbar -->
+                <div class="p-4 border-b border-border bg-muted/20">
+                    <form th:action="@{/loginlogs}" method="GET" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div class="relative w-full sm:w-80">
+                            <svg class="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                            <input type="text" name="search" th:value="${currentSearch}" placeholder="Filter by user, email, or IP address..." class="flex h-9 w-full rounded-md border border-input bg-background pl-9 pr-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select name="status" onchange="this.form.submit()" class="h-9 rounded-md border border-input bg-background px-3 py-1 text-xs font-medium text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring cursor-pointer">
+                                <option value="ALL" th:selected="${currentStatus == 'ALL'}">All Statuses</option>
+                                <option value="ACTIVE" th:selected="${currentStatus == 'ACTIVE'}">Active Sessions Only</option>
+                                <option value="LOGGED_OUT" th:selected="${currentStatus == 'LOGGED_OUT'}">Logged Out Only</option>
+                            </select>
+
+                            <select name="method" onchange="this.form.submit()" class="h-9 rounded-md border border-input bg-background px-3 py-1 text-xs font-medium text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring cursor-pointer">
+                                <option value="ALL" th:selected="${currentMethod == 'ALL'}">All Auth Methods</option>
+                                <option value="PASSWORD" th:selected="${currentMethod == 'PASSWORD'}">Password Authentication</option>
+                                <option value="GOOGLE_OAUTH2" th:selected="${currentMethod == 'GOOGLE_OAUTH2'}">Google OAuth2</option>
+                            </select>
+
+                            <button type="submit" class="coss-btn coss-btn-default coss-btn-sm">
+                                <span>Filter</span>
+                            </button>
+
+                            <a th:href="@{/loginlogs}" class="coss-btn coss-btn-outline coss-btn-sm" th:if="${(currentSearch != null && !currentSearch.isEmpty()) || currentStatus != 'ALL' || currentMethod != 'ALL'}">
+                                <span>Clear</span>
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Coss UI Table Component -->
+                <div class="relative w-full overflow-x-auto">
+                    <table class="w-full caption-bottom text-sm">
+                        <thead class="[&_tr]:border-b bg-muted/40">
+                            <tr class="border-b transition-colors">
+                                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">ID</th>
+                                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">User Identity</th>
+                                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">Login Timestamp</th>
+                                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">Logout Timestamp</th>
+                                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">Duration</th>
+                                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">IP &amp; Device</th>
+                                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">Auth Method</th>
+                                <th class="h-10 px-4 text-left align-middle font-medium text-muted-foreground text-xs uppercase tracking-wider whitespace-nowrap">Session Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="[&_tr:last-child]:border-0 divide-y divide-border">
+                            <tr th:each="log : ${loginLogs}" class="border-b transition-colors hover:bg-muted/50">
+                                <td class="p-4 align-middle whitespace-nowrap">
+                                    <span class="text-xs font-semibold text-foreground tracking-tight" th:text="${log.id}">1</span>
+                                </td>
+
+                                <td class="p-4 align-middle whitespace-nowrap">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground font-semibold text-xs" th:text="${#strings.substring(log.username, 0, 1).toUpperCase()}">U</div>
+                                        <div>
+                                            <div class="font-semibold text-foreground text-xs" th:text="${log.username}">username</div>
+                                            <div class="text-[11px] text-muted-foreground" th:text="${log.fullname != null && !log.fullname.isEmpty() ? log.fullname : log.email}">Full Name</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td class="p-4 align-middle whitespace-nowrap">
+                                    <div class="flex items-center gap-1.5 text-xs text-foreground font-medium font-sans tabular-nums">
+                                        <svg class="h-3.5 w-3.5 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+                                        <span th:text="${log.formattedLoginTime}">Nov 18, 2026 10:15:00</span>
+                                    </div>
+                                </td>
+
+                                <td class="p-4 align-middle whitespace-nowrap">
+                                    <div th:if="${log.logoutTime != null}" class="flex items-center gap-1.5 text-xs text-foreground font-medium font-sans tabular-nums">
+                                        <svg class="h-3.5 w-3.5 text-muted-foreground shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                                        <span th:text="${log.formattedLogoutTime}">Nov 18, 2026 11:20:00</span>
+                                    </div>
+                                    <div th:unless="${log.logoutTime != null}" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                        <span>Active Session</span>
+                                    </div>
+                                </td>
+
+                                <td class="p-4 align-middle whitespace-nowrap">
+                                    <span class="text-xs font-medium text-foreground tracking-tight" th:text="${log.duration}">45m 12s</span>
+                                </td>
+
+                                <td class="p-4 align-middle whitespace-nowrap">
+                                    <div class="space-y-0.5">
+                                        <span class="text-xs font-medium text-foreground bg-secondary/80 px-1.5 py-0.5 rounded border border-border" th:text="${log.ipAddress}">127.0.0.1</span>
+                                        <div class="text-[11px] text-muted-foreground truncate max-w-xs" th:text="${log.userAgent != null ? log.userAgent : 'Standard Web Browser'}">Browser User Agent</div>
+                                    </div>
+                                </td>
+
+                                <td class="p-4 align-middle whitespace-nowrap">
+                                    <span th:if="${log.loginMethod == 'GOOGLE_OAUTH2'}" class="inline-flex items-center gap-1 rounded-md border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700">
+                                        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.761H12.545z"/></svg>
+                                        <span>Google OAuth2</span>
+                                    </span>
+                                    <span th:unless="${log.loginMethod == 'GOOGLE_OAUTH2'}" class="inline-flex items-center gap-1 rounded-md border border-border bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+                                        <svg class="h-3 w-3 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                        <span>Password</span>
+                                    </span>
+                                </td>
+
+                                <td class="p-4 align-middle whitespace-nowrap">
+                                    <span th:if="${log.status == 'ACTIVE'}" class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                        <span>ACTIVE</span>
+                                    </span>
+                                    <span th:unless="${log.status == 'ACTIVE'}" class="inline-flex items-center rounded-full border border-border bg-secondary px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                                        <span>LOGGED OUT</span>
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <!-- Empty State Handler -->
+                            <tr th:if="${loginLogs == null or loginLogs.isEmpty()}">
+                                <td colspan="8" class="p-12 text-center">
+                                    <div class="flex flex-col items-center justify-center space-y-3">
+                                        <div class="flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+                                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                                        </div>
+                                        <h3 class="text-sm font-semibold text-foreground">No login records found</h3>
+                                        <p class="text-xs text-muted-foreground max-w-sm">
+                                            Login events and session durations are recorded automatically when users authenticate into the portal.
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Footer Summary Bar -->
+                <div class="p-4 border-t border-border bg-muted/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-muted-foreground">
+                    <span th:text="${'Total Login Sessions Displayed: ' + (loginLogs != null ? loginLogs.size() : 0)}">Total Login Sessions Displayed: 0</span>
+                    <span>National Centre for Sustainable Coastal Management (NCSCM) &bull; Security &amp; Storage Audit</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div th:replace="~{_layout :: footer}"></div>
+
+</body>
+</html>

@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${(form.subjectto != null and !form.subjectto.isEmpty() ? form.subjectto : 'Transfer Record ' + form.id) + ' - NCSCM Enterprise'}">Transfer Details - NCSCM Enterprise</title>
+    <th:block th:replace="~{_layout :: head-resources}"></th:block>
+</head>
+<body class="bg-background text-foreground antialiased font-sans">
+
+    <div th:replace="~{_layout :: header}"></div>
+
+    <div class="app-container">
+        <aside th:replace="~{_layout :: sidebar('view')}"></aside>
+
+        <div class="main-content">
+            <!-- Coss UI Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                    <li><a th:href="@{/dashboard}" class="hover:text-foreground transition-colors">Portal</a></li>
+                    <li>
+                        <svg class="w-3.5 h-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </li>
+                    <li><a th:href="@{/viewfile}" class="hover:text-foreground transition-colors">Transfer Logs</a></li>
+                    <li>
+                        <svg class="w-3.5 h-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </li>
+                    <li class="font-medium text-foreground">Record #<span class="font-mono font-semibold" th:text="${form.id}">18</span></li>
+                </ol>
+            </nav>
+
+            <!-- Page Action Header (Coss UI Action Header) -->
+            <div class="mb-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md border border-border bg-muted/50 text-foreground" th:text="'Transfer ID ' + ${form.id}">Transfer ID 18</span>
+                        
+                        <span th:if="${form.shareType == 'email'}" class="inline-flex items-center rounded-md border border-border bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+                            Email Dispatch
+                        </span>
+                        <span th:unless="${form.shareType == 'email'}" class="inline-flex items-center rounded-md border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700">
+                            Secure Link
+                        </span>
+
+                        <span th:if="${form.passwordprotection}" class="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
+                            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            <span>Password Protected</span>
+                        </span>
+                        <span th:unless="${form.passwordprotection}" class="inline-flex items-center rounded-md border border-border bg-secondary/60 px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                            Open Access
+                        </span>
+
+                        <span class="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">
+                            Verified Transmission
+                        </span>
+                    </div>
+
+                    <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-foreground" th:text="${form.subjectto != null && !form.subjectto.isEmpty() ? form.subjectto : 'Encrypted File Transfer'}">
+                        Hydrographic Survey Payload
+                    </h1>
+                    <p class="text-xs text-muted-foreground mt-1">
+                        Dispatched from <span class="font-semibold text-foreground font-mono" th:text="${form.fromEmail}">sender@ncscm.gov.in</span>
+                        <span th:if="${form.expiretime != null}"> &bull; Expires <span class="font-medium text-foreground" th:text="${#temporals.format(form.expiretime, 'dd MMM yyyy, HH:mm')}">06 Nov 2026, 18:00</span></span>
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <a th:href="@{/viewfile}" class="coss-btn coss-btn-outline coss-btn-sm">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                        <span>Transfer Logs</span>
+                    </a>
+                    <button type="button" onclick="triggerSingleZipDownload()" class="coss-btn coss-btn-default coss-btn-sm">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        <span>Download All (ZIP)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Coss UI Key Metrics 4-Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6">
+                <!-- Stat 1: Dispatch Protocol -->
+                <div class="rounded-xl border border-border bg-card p-4 shadow-xs">
+                    <div class="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Protocol</div>
+                    <div class="mt-1 flex items-center justify-between">
+                        <div class="text-base font-semibold text-foreground" th:text="${form.shareType == 'email' ? 'Direct Email' : 'Public Link'}">Direct Email</div>
+                        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-secondary text-primary">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Stat 2: Security Clearance -->
+                <div class="rounded-xl border border-border bg-card p-4 shadow-xs">
+                    <div class="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Security Policy</div>
+                    <div class="mt-1 flex items-center justify-between">
+                        <div class="text-base font-semibold text-foreground" th:text="${form.passwordprotection ? 'Pass Protected' : 'Open Standard'}">Open Standard</div>
+                        <span th:if="${form.passwordprotection}" class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        </span>
+                        <span th:unless="${form.passwordprotection}" class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Stat 3: Lifecycle / Expiry -->
+                <div class="rounded-xl border border-border bg-card p-4 shadow-xs">
+                    <div class="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Lifecycle</div>
+                    <div class="mt-1 flex items-center justify-between">
+                        <div class="text-sm font-semibold text-foreground truncate" th:text="${form.expiretime != null ? #temporals.format(form.expiretime, 'dd MMM yyyy') : 'Permanent'}">Permanent</div>
+                        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Stat 4: Payload Count -->
+                <div class="rounded-xl border border-border bg-card p-4 shadow-xs">
+                    <div class="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Payloads</div>
+                    <div class="mt-1 flex items-center justify-between">
+                        <div class="text-base font-semibold text-foreground font-mono" 
+                             th:text="${form.uploadFilePath != null ? #strings.arraySplit(form.uploadFilePath, ',').length + ' File(s)' : '0 Files'}">1 File</div>
+                        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transfer Routing & Transmission Details Card -->
+            <div class="rounded-xl border border-border bg-card text-card-foreground shadow-xs overflow-hidden mb-6">
+                <div class="p-4 px-6 border-b border-border bg-muted/20 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                        <h3 class="text-sm font-semibold text-foreground">Transfer Routing &amp; Clearance</h3>
+                    </div>
+                    <span class="text-xs text-muted-foreground font-medium" th:text="'NCSCM-TXN-' + ${form.id}">NCSCM-TXN-18</span>
+                </div>
+
+                <div class="divide-y divide-border text-sm">
+                    <!-- Sender Details -->
+                    <div class="grid grid-cols-1 sm:grid-cols-4 p-4 px-6 items-center">
+                        <span class="font-medium text-muted-foreground text-xs uppercase tracking-wider">Sender (From)</span>
+                        <div class="sm:col-span-3 flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-xs" 
+                                     th:text="${form.fromEmail != null && !form.fromEmail.isEmpty() ? #strings.substring(form.fromEmail, 0, 1).toUpperCase() : 'U'}">S</div>
+                                <div>
+                                    <div class="font-semibold text-foreground text-sm font-mono" th:text="${form.fromEmail}">sender@ncscm.gov.in</div>
+                                    <div th:if="${targetUser != null}" class="text-xs text-muted-foreground" th:text="${targetUser.fullname + ' (@' + targetUser.username + ')'}">Admin User</div>
+                                </div>
+                            </div>
+                            <a th:if="${targetUser != null}" th:href="@{'/useroverview?username=' + ${targetUser.username}}" 
+                               class="text-xs font-medium text-primary hover:text-primary hover:underline">
+                                View Account Profile &rarr;
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Primary Recipient(s) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-4 p-4 px-6 items-center bg-muted/10">
+                        <span class="font-medium text-muted-foreground text-xs uppercase tracking-wider">Primary Recipient(s)</span>
+                        <div class="sm:col-span-3">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span th:each="rcpt : ${#strings.arraySplit(form.emailto, ',')}" 
+                                      class="inline-flex items-center px-2.5 py-1 rounded-md bg-secondary text-foreground font-mono text-xs font-medium border border-border"
+                                      th:text="${#strings.trim(rcpt)}">
+                                    recipient@domain.com
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Carbon Copy (CC) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-4 p-4 px-6 items-center" th:if="${form.emailcc != null && !form.emailcc.trim().isEmpty()}">
+                        <span class="font-medium text-muted-foreground text-xs uppercase tracking-wider">Carbon Copy (CC)</span>
+                        <div class="sm:col-span-3">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span th:each="ccItem : ${#strings.arraySplit(form.emailcc, ',')}" 
+                                      class="inline-flex items-center px-2 py-0.5 rounded-md bg-muted text-muted-foreground font-mono text-xs border border-border"
+                                      th:text="${#strings.trim(ccItem)}">
+                                    cc@domain.com
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Blind Carbon Copy (BCC) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-4 p-4 px-6 items-center bg-muted/10" th:if="${form.emailbcc != null && !form.emailbcc.trim().isEmpty()}">
+                        <span class="font-medium text-muted-foreground text-xs uppercase tracking-wider">Blind CC (BCC)</span>
+                        <div class="sm:col-span-3">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span th:each="bccItem : ${#strings.arraySplit(form.emailbcc, ',')}" 
+                                      class="inline-flex items-center px-2 py-0.5 rounded-md bg-muted text-muted-foreground font-mono text-xs border border-border"
+                                      th:text="${#strings.trim(bccItem)}">
+                                    bcc@domain.com
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subject -->
+                    <div class="grid grid-cols-1 sm:grid-cols-4 p-4 px-6 items-center">
+                        <span class="font-medium text-muted-foreground text-xs uppercase tracking-wider">Subject</span>
+                        <span class="sm:col-span-3 font-semibold text-foreground" th:text="${form.subjectto}">Hydrographic Survey Data</span>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="grid grid-cols-1 sm:grid-cols-4 p-4 px-6 items-start bg-muted/10">
+                        <span class="font-medium text-muted-foreground text-xs uppercase tracking-wider pt-0.5">Body</span>
+                        <div class="sm:col-span-3 text-foreground leading-relaxed whitespace-pre-wrap text-xs sm:text-sm" th:text="${form.description != null && !form.description.isEmpty() ? form.description : 'No message body recorded.'}">
+                            Routine oceanographic coastal bathymetry dataset payload.
+                        </div>
+                    </div>
+
+                    <!-- Expiration & Retention -->
+                    <div class="grid grid-cols-1 sm:grid-cols-4 p-4 px-6 items-center">
+                        <span class="font-medium text-muted-foreground text-xs uppercase tracking-wider">Expiry &amp; Retention</span>
+                        <div class="sm:col-span-3 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <div th:if="${form.expiretime != null}" class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                    <span class="font-semibold text-foreground" th:text="${#temporals.format(form.expiretime, 'dd MMMM yyyy, HH:mm')}">06 November 2026, 18:00</span>
+                                </div>
+                                <span th:unless="${form.expiretime != null}" class="text-muted-foreground font-medium">Permanent Storage (No automated purge scheduled)</span>
+
+                                <span th:if="${form.expiryWarningSent}" class="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
+                                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                                    <span>24h Warning Dispatched</span>
+                                </span>
+                            </div>
+                            <button type="button" onclick="openSingleExpiryModal()" class="coss-btn coss-btn-outline coss-btn-sm text-xs cursor-pointer">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                <span>Change Expiry Date</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Receiver Visit Status & Audit Timestamp Tracking -->
+                    <div class="grid grid-cols-1 sm:grid-cols-4 p-4 px-6 items-center bg-muted/10">
+                        <span class="font-medium text-muted-foreground text-xs uppercase tracking-wider">Receiver Status</span>
+                        <div class="sm:col-span-3 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <span th:if="${form.isViewed}" 
+                                      class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 shadow-2xs">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    <span>Viewed by Recipient</span>
+                                    <span class="text-[11px] opacity-75 font-mono" th:if="${form.viewedCount != null and form.viewedCount > 1}" th:text="'(' + ${form.viewedCount} + ' visits)'"></span>
+                                </span>
+                                <span th:unless="${form.isViewed}" 
+                                      class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-muted text-muted-foreground border border-border">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-muted-foreground/40"></span>
+                                    <span>Unopened Link</span>
+                                </span>
+                                <span th:if="${form.isViewed and form.formattedLastViewedAt != null}" class="text-xs text-muted-foreground">
+                                    Last opened: <strong class="text-foreground" th:text="${form.formattedLastViewedAt}"></strong>
+                                </span>
+                            </div>
+                            <button type="button" onclick="openSingleActivityModal()" class="coss-btn coss-btn-ghost coss-btn-sm text-xs text-primary hover:text-primary cursor-pointer">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                <span>View Detailed Visit Timestamps &rarr;</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attached File Payload(s) Section -->
+            <div class="rounded-xl border border-border bg-card text-card-foreground shadow-xs overflow-hidden mb-6">
+                <div class="p-4 px-6 border-b border-border bg-muted/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <svg class="h-4 w-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                        <h3 class="text-sm font-semibold text-foreground">Attached Document Payloads</h3>
+                        <span class="inline-flex items-center rounded-full bg-secondary text-secondary-foreground font-mono text-[10px] px-2 py-0.5"
+                              th:text="${form.uploadFilePath != null ? #strings.arraySplit(form.uploadFilePath, ',').length + ' item(s)' : '0 items'}">
+                            1 item(s)
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <label class="flex items-center gap-2 text-xs font-medium text-foreground cursor-pointer select-none">
+                            <input type="checkbox" id="singleSelectAll" onchange="toggleSingleSelectAll(this)" checked class="h-3.5 w-3.5 rounded border-input text-primary focus:ring-ring cursor-pointer">
+                            <span>Select All</span>
+                        </label>
+                        <button type="button" onclick="triggerSingleZipDownload()" class="coss-btn coss-btn-default coss-btn-sm">
+                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            <span>Download Selected (ZIP)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-4 sm:p-6">
+                    <div id="singleFilesListContainer" class="space-y-2.5">
+                        <th:block th:if="${form.uploadFilePath != null}">
+                            <div th:each="fileItem : ${#strings.arraySplit(form.uploadFilePath, ',')}" 
+                                 class="flex items-center justify-between gap-3 p-3.5 rounded-lg border border-border bg-card hover:bg-muted/30 transition-all">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <input type="checkbox" class="single-file-checkbox h-4 w-4 rounded border-input text-primary focus:ring-ring cursor-pointer" 
+                                           th:value="${#strings.trim(fileItem)}" checked onchange="updateSingleZipState()">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                                            <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="text-xs sm:text-sm font-semibold text-foreground truncate font-mono" th:text="${#strings.trim(fileItem)}">document.pdf</div>
+                                            <div class="text-[11px] text-muted-foreground flex items-center gap-2 mt-0.5">
+                                                <span>Repository Payload</span>
+                                                <span>&bull;</span>
+                                                <span class="text-emerald-700 font-medium">Ready for streaming</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <a th:href="@{/download(file=${#strings.trim(fileItem)})}" target="_blank" 
+                                       class="coss-btn coss-btn-outline coss-btn-sm h-8 px-3 text-xs gap-1.5"
+                                       title="Stream or Download this individual file">
+                                        <span>Download</span>
+                                        <svg class="w-3.5 h-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                    </a>
+                                </div>
+                            </div>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+
+        </div>
+    </div>
+
+    <!-- Download Processing Modal (Coss UI: Equalizer & Archive Status Alone) -->
+    <div id="downloadEqualizerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+        <div class="rounded-xl border border-border bg-card p-6 shadow-xl max-w-xs sm:max-w-sm w-full text-center space-y-4">
+            
+            <!-- Indigo/Violet Equalizer Bars Animation -->
+            <div class="flex justify-center pt-1">
+                <div id="downloadSingleEqBars" class="eq-container eq-download mx-auto">
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                </div>
+            </div>
+
+            <!-- Total Files / Status Alone & Coss UI Progress Bar -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs font-sans tabular-nums tracking-tight">
+                    <span id="downloadProgressFiles" class="font-semibold text-foreground">Preparing ZIP...</span>
+                    <span id="downloadProgressStatus" class="font-semibold text-foreground">Archiving</span>
+                </div>
+                <div role="progressbar" aria-label="Loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45" id="downloadProgressBarTrack" class="relative h-2 w-full overflow-hidden rounded-full bg-secondary">
+                    <div id="downloadProgressBar" class="h-full bg-primary rounded-full transition-all duration-300 ease-in-out" style="width: 45%;"></div>
+                </div>
+            </div>
+
+            <!-- Coss UI Trigger for Pause / Cancel AlertDialog -->
+            <div class="pt-1 flex items-center justify-center">
+                <button type="button" onclick="openSingleDownloadAlertDialog()" class="coss-btn coss-btn-outline coss-btn-sm">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                    <span>Pause</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Coss UI AlertDialog for Download Pause / Cancel -->
+    <div id="downloadSingleAlertDialog" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+        <div class="rounded-xl border border-border bg-card p-6 shadow-2xl max-w-sm w-full text-left space-y-4">
+            <div class="space-y-1.5">
+                <h3 class="text-base font-semibold leading-none tracking-tight text-foreground">Pause Archive Download?</h3>
+                <p class="text-xs text-muted-foreground leading-relaxed">
+                    This will temporarily hold the archive stream. You can continue downloading or dismiss the modal.
+                </p>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" onclick="closeSingleDownloadAlertDialog()" class="coss-btn coss-btn-ghost coss-btn-sm">
+                    Keep Downloading
+                </button>
+                <button type="button" onclick="abortSingleDownloadFromAlertDialog()" class="coss-btn coss-btn-destructive coss-btn-sm">
+                    Cancel Download
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Coss UI Modal for Changing Transfer Expiration Date -->
+    <div id="singleExpiryModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+        <div class="rounded-xl border border-border bg-card p-6 shadow-2xl max-w-md w-full text-left space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-border">
+                <div class="flex items-center gap-2 text-foreground">
+                    <div class="h-8 w-8 rounded-lg bg-secondary flex items-center justify-center text-primary">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold leading-none tracking-tight text-foreground">Change Expiry Date</h3>
+                        <p class="text-[11px] text-muted-foreground mt-0.5">Transfer #<span th:text="${form.id}">0</span></p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSingleExpiryModal()" class="text-muted-foreground hover:text-foreground p-1 rounded-md hover:bg-muted transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <form id="singleExpiryForm" method="post" th:action="@{'/updateexpiry/' + ${form.id}}" class="space-y-4">
+                <div class="space-y-1.5">
+                    <label class="text-xs font-medium text-foreground block">Current Expiry Status</label>
+                    <div class="text-xs font-medium px-2.5 py-1.5 rounded-md bg-muted/60 border border-border text-foreground flex items-center gap-2">
+                        <svg class="w-3.5 h-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        <span th:text="${form.formattedExpireTime}">Permanent</span>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="singleExpiryDateTimeInput" class="text-xs font-medium text-foreground block">New Expiration Date &amp; Time (IST)</label>
+                    <input type="datetime-local" id="singleExpiryDateTimeInput" name="expiretime" th:value="${form.isoExpireTime}"
+                           class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-xs shadow-2xs transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring text-foreground">
+                    <p class="text-[11px] text-muted-foreground">Select a new date &amp; time after which this transfer link will expire.</p>
+                </div>
+
+                <!-- Quick Presets -->
+                <div class="space-y-1.5">
+                    <label class="text-[11px] font-medium text-muted-foreground block">Quick Extension Presets</label>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="setSingleExpiryPreset(24)" class="px-2 py-1 text-[11px] font-medium rounded-md border border-border bg-muted/40 hover:bg-muted text-foreground transition-colors cursor-pointer">+24 Hours</button>
+                        <button type="button" onclick="setSingleExpiryPreset(72)" class="px-2 py-1 text-[11px] font-medium rounded-md border border-border bg-muted/40 hover:bg-muted text-foreground transition-colors cursor-pointer">+3 Days</button>
+                        <button type="button" onclick="setSingleExpiryPreset(168)" class="px-2 py-1 text-[11px] font-medium rounded-md border border-border bg-muted/40 hover:bg-muted text-foreground transition-colors cursor-pointer">+7 Days</button>
+                        <button type="button" onclick="clearSingleExpiryInput()" class="px-2 py-1 text-[11px] font-medium rounded-md border border-border bg-muted/40 hover:bg-muted text-foreground transition-colors cursor-pointer">Permanent</button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-border">
+                    <button type="button" onclick="closeSingleExpiryModal()" class="coss-btn coss-btn-ghost coss-btn-sm">
+                        Cancel
+                    </button>
+                    <button type="submit" class="coss-btn coss-btn-primary coss-btn-sm">
+                        Update Expiration
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Coss UI Modal for Receiver Activity & Visit History -->
+    <div id="singleActivityModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+        <div class="rounded-xl border border-border bg-card p-6 shadow-2xl max-w-2xl w-full text-left space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-border">
+                <div class="flex items-center gap-2.5">
+                    <div class="h-8 w-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold leading-none tracking-tight text-foreground">Receiver Activity &amp; View Ledger</h3>
+                        <p class="text-[11px] text-muted-foreground mt-0.5">Transfer #<span th:text="${form.id}">0</span> &bull; <span th:text="${form.subjectto}">Payload</span></p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSingleActivityModal()" class="text-muted-foreground hover:text-foreground p-1 rounded-md hover:bg-muted transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <!-- Summary KPI Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div class="p-2.5 rounded-lg border border-border bg-muted/20">
+                    <span class="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider block">Status</span>
+                    <div id="singleActivityStatusBadge" class="mt-1">
+                        <span class="text-xs font-semibold text-foreground">Loading...</span>
+                    </div>
+                </div>
+                <div class="p-2.5 rounded-lg border border-border bg-muted/20">
+                    <span class="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider block">Total Visits</span>
+                    <span id="singleActivityTotalViews" class="text-sm font-bold text-foreground mt-1 block">0</span>
+                </div>
+                <div class="p-2.5 rounded-lg border border-border bg-muted/20">
+                    <span class="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider block">First Opened</span>
+                    <span id="singleActivityFirstViewed" class="text-xs font-medium text-foreground mt-1 block truncate">-</span>
+                </div>
+                <div class="p-2.5 rounded-lg border border-border bg-muted/20">
+                    <span class="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider block">Last Opened</span>
+                    <span id="singleActivityLastViewed" class="text-xs font-medium text-foreground mt-1 block truncate">-</span>
+                </div>
+            </div>
+
+            <div class="text-xs text-muted-foreground flex items-center justify-between">
+                <span>Intended Recipient: <strong th:text="${form.emailto}" class="text-foreground font-medium"></strong></span>
+                <span th:if="${form.expiretime != null}" class="text-[11px]" th:text="'Expires: ' + ${#temporals.format(form.expiretime, 'dd MMM yyyy, HH:mm')}"></span>
+            </div>
+
+            <!-- Visits Log Table -->
+            <div class="space-y-1.5">
+                <h4 class="text-xs font-semibold text-foreground tracking-tight">Recorded Visit Timestamps</h4>
+                <div class="max-h-56 overflow-y-auto rounded-lg border border-border bg-muted/10">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-muted/40 text-[10px] uppercase tracking-wider text-muted-foreground border-b border-border sticky top-0">
+                            <tr>
+                                <th class="py-2 px-3">#</th>
+                                <th class="py-2 px-3">Timestamp (IST)</th>
+                                <th class="py-2 px-3">Viewer IP</th>
+                                <th class="py-2 px-3">Device / User Agent</th>
+                            </tr>
+                        </thead>
+                        <tbody id="singleActivityViewsTableBody" class="divide-y divide-border font-sans">
+                            <tr>
+                                <td colspan="4" class="py-6 text-center text-muted-foreground">Loading visit records...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-border text-xs text-muted-foreground">
+                <span>Timestamps are generated automatically whenever a recipient visits the shared link.</span>
+                <button type="button" onclick="closeSingleActivityModal()" class="coss-btn coss-btn-outline coss-btn-sm">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{_layout :: footer}"></div>
+
+    <script>
+        function toggleSingleSelectAll(masterCb) {
+            const isChecked = masterCb.checked;
+            const checkboxes = document.querySelectorAll('.single-file-checkbox');
+            checkboxes.forEach(cb => cb.checked = isChecked);
+        }
+
+        function updateSingleZipState() {
+            const checkboxes = document.querySelectorAll('.single-file-checkbox');
+            const checked = document.querySelectorAll('.single-file-checkbox:checked');
+            const master = document.getElementById('singleSelectAll');
+            if (master) {
+                master.checked = (checkboxes.length > 0 && checkboxes.length === checked.length);
+            }
+        }
+
+        function triggerSingleZipDownload() {
+            const checkedBoxes = document.querySelectorAll('.single-file-checkbox:checked');
+            if (checkedBoxes.length === 0) {
+                alert('Please select at least one document to download as ZIP.');
+                return;
+            }
+
+            const fileNames = [];
+            checkedBoxes.forEach(cb => {
+                const val = cb.value.trim();
+                if (val && !fileNames.includes(val)) {
+                    fileNames.push(val);
+                }
+            });
+
+            let singleDownloadSimInterval = null;
+            let singleDownloadIsPaused = false;
+
+            window.openSingleDownloadAlertDialog = function() {
+                singleDownloadIsPaused = true;
+                const dialog = document.getElementById('downloadSingleAlertDialog');
+                if (dialog) dialog.classList.remove('hidden');
+                const bars = document.querySelectorAll('#downloadSingleEqBars .eq-bar');
+                bars.forEach(b => b.style.animationPlayState = 'paused');
+            };
+
+            window.closeSingleDownloadAlertDialog = function() {
+                singleDownloadIsPaused = false;
+                const dialog = document.getElementById('downloadSingleAlertDialog');
+                if (dialog) dialog.classList.add('hidden');
+                const bars = document.querySelectorAll('#downloadSingleEqBars .eq-bar');
+                bars.forEach(b => b.style.animationPlayState = 'running');
+            };
+
+            window.abortSingleDownloadFromAlertDialog = function() {
+                if (singleDownloadSimInterval) {
+                    clearInterval(singleDownloadSimInterval);
+                    singleDownloadSimInterval = null;
+                }
+                singleDownloadIsPaused = false;
+                const dialog = document.getElementById('downloadSingleAlertDialog');
+                if (dialog) dialog.classList.add('hidden');
+                const modal = document.getElementById('downloadEqualizerModal');
+                if (modal) modal.classList.add('hidden');
+                const pBar = document.getElementById('downloadProgressBar');
+                if (pBar) pBar.style.width = '0%';
+                const track = document.getElementById('downloadProgressBarTrack');
+                if (track) track.setAttribute('aria-valuenow', '0');
+                const iframe = document.getElementById('hiddenDownloadIframe');
+                if (iframe) iframe.src = 'about:blank';
+            };
+
+            const modal = document.getElementById('downloadEqualizerModal');
+            const pBar = document.getElementById('downloadProgressBar');
+            const pTrack = document.getElementById('downloadProgressBarTrack');
+            const pFiles = document.getElementById('downloadProgressFiles');
+            const pStatus = document.getElementById('downloadProgressStatus');
+
+            modal.classList.remove('hidden');
+            let simProgress = 20;
+            pBar.style.width = simProgress + '%';
+            if (pTrack) pTrack.setAttribute('aria-valuenow', simProgress);
+            pFiles.textContent = fileNames.length + ' Payload' + (fileNames.length > 1 ? 's' : '') + ' in ZIP';
+            pStatus.textContent = '20%';
+
+            singleDownloadSimInterval = setInterval(() => {
+                if (singleDownloadIsPaused) return;
+                if (simProgress < 90) {
+                    simProgress = Math.min(90, Math.round(simProgress + Math.random() * 25));
+                    pBar.style.width = simProgress + '%';
+                    if (pTrack) pTrack.setAttribute('aria-valuenow', simProgress);
+                    pStatus.textContent = simProgress + '%';
+                }
+            }, 600);
+
+            let downloadUrl = '/download-zip?' + fileNames.map(f => 'files=' + encodeURIComponent(f)).join('&');
+
+            let iframe = document.getElementById('hiddenDownloadIframe');
+            if (!iframe) {
+                iframe = document.createElement('iframe');
+                iframe.id = 'hiddenDownloadIframe';
+                iframe.style.display = 'none';
+                document.body.appendChild(iframe);
+            }
+            iframe.src = downloadUrl;
+
+            setTimeout(() => {
+                if (singleDownloadSimInterval) {
+                    clearInterval(singleDownloadSimInterval);
+                    singleDownloadSimInterval = null;
+                }
+                pBar.style.width = '100%';
+                if (pTrack) pTrack.setAttribute('aria-valuenow', '100');
+                pStatus.textContent = '100%';
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 1800);
+            }, 1800);
+        }
+
+        // --- Expiry & Activity Modal Handlers ---
+        function openSingleExpiryModal() {
+            document.getElementById('singleExpiryModal').classList.remove('hidden');
+        }
+
+        function closeSingleExpiryModal() {
+            document.getElementById('singleExpiryModal').classList.add('hidden');
+        }
+
+        function setSingleExpiryPreset(hours) {
+            const now = new Date();
+            now.setHours(now.getHours() + hours);
+            const pad = (n) => String(n).padStart(2, '0');
+            const localIso = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + 'T' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+            document.getElementById('singleExpiryDateTimeInput').value = localIso;
+        }
+
+        function clearSingleExpiryInput() {
+            document.getElementById('singleExpiryDateTimeInput').value = '';
+        }
+
+        function openSingleActivityModal() {
+            const transferId = /*[[${form.id}]]*/ '0';
+            const id = transferId || document.querySelector('[name="expiretime"]').closest('form').action.split('/').pop();
+            document.getElementById('singleActivityModal').classList.remove('hidden');
+            
+            fetch('/api/transfer-views/' + id)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('singleActivityTotalViews').textContent = data.viewedCount || 0;
+                    document.getElementById('singleActivityFirstViewed').textContent = data.firstViewedAt || '-';
+                    document.getElementById('singleActivityLastViewed').textContent = data.lastViewedAt || '-';
+
+                    const badgeContainer = document.getElementById('singleActivityStatusBadge');
+                    if (data.isViewed) {
+                        badgeContainer.innerHTML = '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Viewed</span>';
+                    } else {
+                        badgeContainer.innerHTML = '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-muted text-muted-foreground border border-border"><span class="h-1.5 w-1.5 rounded-full bg-muted-foreground/40"></span> Unopened</span>';
+                    }
+
+                    const tbody = document.getElementById('singleActivityViewsTableBody');
+                    if (data.views && data.views.length > 0) {
+                        tbody.innerHTML = data.views.map((v, idx) => `
+                            <tr class="hover:bg-muted/40 transition-colors">
+                                <td class="py-2.5 px-3 font-semibold text-foreground">${data.views.length - idx}</td>
+                                <td class="py-2.5 px-3 text-foreground font-medium whitespace-nowrap">${v.timestamp || '-'}</td>
+                                <td class="py-2.5 px-3 font-mono text-[11px] text-foreground/80">${v.ip || '127.0.0.1'}</td>
+                                <td class="py-2.5 px-3 text-muted-foreground truncate max-w-xs" title="${v.userAgent || ''}">${v.userAgent || 'Web Browser'}</td>
+                            </tr>
+                        `).join('');
+                    } else {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="4" class="py-8 text-center">
+                                    <div class="flex flex-col items-center justify-center space-y-1.5">
+                                        <div class="h-7 w-7 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
+                                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                                        </div>
+                                        <p class="text-xs font-semibold text-foreground">Link has not been opened yet</p>
+                                        <p class="text-[11px] text-muted-foreground max-w-sm">When the recipient visits or accesses the download page, their timestamp, IP, and client info will be recorded here automatically.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    }
+                })
+                .catch(err => {
+                    const tbody = document.getElementById('singleActivityViewsTableBody');
+                    tbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-rose-500">Failed to load activity details: ' + err.message + '</td></tr>';
+                });
+        }
+
+        function closeSingleActivityModal() {
+            document.getElementById('singleActivityModal').classList.add('hidden');
+        }
+    </script>
+
+</body>
+</html>

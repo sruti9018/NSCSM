@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@import "../../src/main/resources/templates/ui/styles/tailwind.css";
+@import "../../src/main/resources/templates/ui/styles/fonts.css";
+@source "../../src/main/resources/templates/ui";
+
+:root { font-family: var(--font-roobert), var(--font-sans-system); background: var(--background); color: var(--foreground); }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; overflow-x: hidden; background: var(--background); }
+/* Keep the sign-in screen focused on account access. */
+.app-shell > div > div > .mt-6.flex.items-center.justify-center.gap-2.text-xs.text-muted-foreground:has(> svg) { display: none; }
+button, input, textarea, select { font: inherit; }
+.app-shell { min-height: 100vh; max-width: 100vw; overflow-x: clip; background: radial-gradient(circle at 86% -10%, color-mix(in oklch, var(--kortix-blue) 10%, transparent), transparent 30%), var(--background); }
+.app-shell > main { min-width: 0; max-width: 100%; overflow-x: hidden; }
+.institution-bar { position: sticky; top: 0; z-index: 20; min-height: 118px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 0 color-mix(in oklch, var(--border) 70%, transparent); }
+.institution-title { text-align: center; padding: 0 190px; }
+.institution-marks { position: absolute; right: 1.25rem; top: 50%; display: flex; align-items: center; gap: .75rem; transform: translateY(-50%); }
+.institution-marks img { height: 78px; width: 78px; object-fit: contain; mix-blend-mode: multiply; }
+.institution-marks img + img { height: 78px; width: 78px; border-radius: 999px; }
+@media (max-width: 700px) { .institution-bar { min-height: 150px; align-items: flex-start; padding-top: 1rem; } .institution-title { padding: 0 0 76px; } .institution-marks { right: 50%; top: auto; bottom: .5rem; transform: translateX(50%); } .institution-marks img { height: 52px; width: 52px; } .institution-marks img + img { height: 56px; width: 56px; } }
+.mono { font-family: var(--font-roobert-mono), var(--font-mono-system); }
+.brand-mark { letter-spacing: -.08em; }
+.dropzone { border: 1px dashed var(--border); transition: border-color .15s, background-color .15s; }
+.dropzone:hover, .dropzone.dragging { border-color: var(--kortix-blue); background: color-mix(in oklch, var(--kortix-blue) 5%, transparent); }
+input[type="datetime-local"], input[type="date"], input[type="time"] { color-scheme: light; accent-color: var(--kortix-blue); }
+input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webkit-calendar-picker-indicator { opacity: .65; cursor: pointer; filter: saturate(.7); }

@@ -1,0 +1,151 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Portal - NCSCM</title>
+    <th:block th:replace="~{_layout :: head-resources}"></th:block>
+</head>
+<body class="bg-background text-foreground antialiased font-sans">
+
+    <div th:replace="~{_layout :: header}"></div>
+
+    <div class="app-container">
+        <!-- Aside Navigation from Thymeleaf -->
+        <aside th:replace="~{_layout :: sidebar('home')}"></aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Coss UI Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-2">
+                <ol class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                    <li><a th:href="@{/dashboard}" class="hover:text-foreground transition-colors">Portal</a></li>
+                    <li>
+                        <svg class="w-3.5 h-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </li>
+                    <li class="font-medium text-foreground">Overview</li>
+                </ol>
+            </nav>
+
+            <!-- Hero Section using Coss UI Card Component with Illustration -->
+            <div class="rounded-2xl border border-sky-100 bg-gradient-to-r from-sky-50 via-cyan-50/40 to-white text-card-foreground shadow-xs p-8 sm:p-10 mb-8 relative overflow-hidden flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div class="max-w-2xl space-y-4 z-10">
+                    <div class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                        <span>Government of India &bull; MoEFCC Portal</span>
+                    </div>
+                    <h1 class="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+                        Secure File Transfer Infrastructure
+                    </h1>
+                    <p class="text-sm text-muted-foreground leading-relaxed">
+                        National Centre for Sustainable Coastal Management enterprise portal for confidential geospatial datasets, oceanographic research surveys, and encrypted inter-departmental distribution.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <a th:href="@{/uploadform}" class="inline-flex items-center justify-center gap-2 rounded-md bg-primary text-primary-foreground shadow hover:bg-primary/90 h-10 px-5 text-sm font-medium transition-colors">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            <span>Initiate Transfer</span>
+                        </a>
+                        <a th:href="@{/dashboard}" class="inline-flex items-center justify-center gap-2 rounded-md border border-sky-200 bg-white text-sky-900 shadow-xs hover:bg-sky-50 h-10 px-5 text-sm font-medium transition-colors">
+                            <svg class="w-4 h-4 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                            <span>Open Dashboard</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="flex-shrink-0 flex items-center justify-center md:justify-end pr-2">
+                    <div th:replace="~{decorations :: img-dashboard-analytics('h-32 sm:h-44 w-auto object-contain')}"></div>
+                </div>
+            </div>
+
+            <!-- Platform Modules Section Header -->
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <h2 class="text-lg font-bold tracking-tight text-foreground">Core Platform Modules</h2>
+                    <p class="text-xs text-muted-foreground">Select a subsystem to manage transfers and user records.</p>
+                </div>
+            </div>
+
+            <!-- Coss UI Card Grid Component -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+                <!-- Module 1: Dashboard -->
+                <a th:href="@{/dashboard}" class="rounded-xl border border-border bg-card p-6 shadow-sm hover:border-foreground/40 transition-all flex flex-col justify-between group">
+                    <div class="space-y-3">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-foreground">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                        </div>
+                        <h3 class="font-semibold text-foreground group-hover:text-primary transition-colors">Executive Dashboard</h3>
+                        <p class="text-xs text-muted-foreground leading-relaxed">Monitor transfer volumes, real-time node analytics, active user throughput, and storage status.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-border flex items-center justify-between text-xs font-medium text-foreground">
+                        <span>View Analytics</span>
+                        <span class="group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                </a>
+
+                <!-- Module 2: File Transfer -->
+                <a th:href="@{/uploadform}" class="rounded-xl border border-border bg-card p-6 shadow-sm hover:border-foreground/40 transition-all flex flex-col justify-between group">
+                    <div class="space-y-3">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-foreground">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        </div>
+                        <h3 class="font-semibold text-foreground group-hover:text-primary transition-colors">Transfer Payload</h3>
+                        <p class="text-xs text-muted-foreground leading-relaxed">Upload large bathymetry, GIS files, and surveys protected with AES-256 and passphrase verification.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-border flex items-center justify-between text-xs font-medium text-foreground">
+                        <span>Initiate Transfer</span>
+                        <span class="group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                </a>
+
+                <!-- Module 3: Audit Logs -->
+                <a th:href="@{/auditlog}" class="rounded-xl border border-border bg-card p-6 shadow-sm hover:border-foreground/40 transition-all flex flex-col justify-between group">
+                    <div class="space-y-3">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-foreground">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                        </div>
+                        <h3 class="font-semibold text-foreground group-hover:text-primary transition-colors">Audit Log</h3>
+                        <p class="text-xs text-muted-foreground leading-relaxed">Search and filter the immutable system audit trail — logins, registrations, and file transfer events.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-border flex items-center justify-between text-xs font-medium text-foreground">
+                        <span>Open Audit Log</span>
+                        <span class="group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                </a>
+
+                <!-- Module 4: User Directory -->
+                <a th:href="@{/viewdetails}" class="rounded-xl border border-border bg-card p-6 shadow-sm hover:border-foreground/40 transition-all flex flex-col justify-between group">
+                    <div class="space-y-3">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-foreground">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        </div>
+                        <h3 class="font-semibold text-foreground group-hover:text-primary transition-colors">User Directory</h3>
+                        <p class="text-xs text-muted-foreground leading-relaxed">Review authenticated project personnel, active contact details, and department clearance.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-border flex items-center justify-between text-xs font-medium text-foreground">
+                        <span>Open Directory</span>
+                        <span class="group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                </a>
+
+                <!-- Module 5: Onboarding -->
+                <a th:href="@{/register}" class="rounded-xl border border-border bg-card p-6 shadow-sm hover:border-foreground/40 transition-all flex flex-col justify-between group">
+                    <div class="space-y-3">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-foreground">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+                        </div>
+                        <h3 class="font-semibold text-foreground group-hover:text-primary transition-colors">User Onboarding</h3>
+                        <p class="text-xs text-muted-foreground leading-relaxed">Enroll new researchers, grant clearance levels, and issue portal security credentials.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-border flex items-center justify-between text-xs font-medium text-foreground">
+                        <span>Register User</span>
+                        <span class="group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <div th:replace="~{_layout :: footer}"></div>
+
+</body>
+</html>

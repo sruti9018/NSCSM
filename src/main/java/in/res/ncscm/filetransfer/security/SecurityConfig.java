@@ -10,10 +10,14 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.beans.factory.annotation.Value;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    @Value("${app.oauth.enabled:true}")
+    private boolean oauthEnabled;
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final JwtAuthenticationSuccessHandler successHandler;
@@ -61,10 +65,6 @@ public class SecurityConfig {
                         .successHandler(successHandler)
                         .failureHandler(failureHandler)
                         .permitAll())
-                .oauth2Login(oauth -> oauth
-                        .loginPage("/login")
-                        .successHandler(successHandler)
-                        .failureHandler(failureHandler))
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         .logoutRequestMatcher(request -> "/logout".equals(request.getServletPath()))
@@ -77,6 +77,13 @@ public class SecurityConfig {
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterAfter(csrfCookieFilter, CsrfFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+
+        if (oauthEnabled) {
+            http.oauth2Login(oauth -> oauth
+                    .loginPage("/login")
+                    .successHandler(successHandler)
+                    .failureHandler(failureHandler));
+        }
 
         return http.build();
     }

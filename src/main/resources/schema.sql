@@ -1,0 +1,42 @@
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(100) NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  fullname VARCHAR(100),
+  mobile VARCHAR(50),
+  gender VARCHAR(30),
+  email VARCHAR(255),
+  roll_ VARCHAR(30) DEFAULT 'user'
+);
+
+CREATE TABLE IF NOT EXISTS file_shares (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  shareType VARCHAR(50), fromEmail VARCHAR(320), emailTo VARCHAR(2000),
+  emailCc VARCHAR(2000), emailBcc VARCHAR(1000), subjectTo VARCHAR(500),
+  description TEXT, expireTime TIMESTAMP NULL, passwordProtection BOOLEAN DEFAULT FALSE,
+  password_value VARCHAR(255), uploadFilePath VARCHAR(1000), file_type VARCHAR(100),
+  file_size_mb DECIMAL(10,2) DEFAULT 0.00, upload_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, expiry_warning_sent BOOLEAN DEFAULT FALSE,
+  is_viewed BOOLEAN DEFAULT FALSE, viewed_count INT DEFAULT 0,
+  first_viewed_at TIMESTAMP NULL, last_viewed_at TIMESTAMP NULL, share_token VARCHAR(64)
+);
+
+CREATE TABLE IF NOT EXISTS file_share_views (
+  id INT AUTO_INCREMENT PRIMARY KEY, file_share_id INT NOT NULL,
+  viewer_ip VARCHAR(100), viewer_user_agent VARCHAR(500),
+  viewed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id INT AUTO_INCREMENT PRIMARY KEY, timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  actor VARCHAR(100), action VARCHAR(50) NOT NULL, module VARCHAR(50) NOT NULL,
+  status VARCHAR(20) NOT NULL, ip_address VARCHAR(50), details TEXT
+);
+
+CREATE TABLE IF NOT EXISTS user_login_logs (
+  id INT AUTO_INCREMENT PRIMARY KEY, username VARCHAR(100) NOT NULL,
+  fullname VARCHAR(100), email VARCHAR(255), ip_address VARCHAR(50),
+  session_id VARCHAR(100), login_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  logout_time TIMESTAMP NULL, status VARCHAR(30) DEFAULT 'ACTIVE',
+  login_method VARCHAR(50) DEFAULT 'PASSWORD', user_agent VARCHAR(255)
+);

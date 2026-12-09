@@ -10,6 +10,7 @@ import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 
 import in.res.ncscm.filetransfer.bean.uploadFormBean;
 import in.res.ncscm.filetransfer.bean.userBean;
@@ -20,7 +21,14 @@ import in.res.ncscm.filetransfer.dao.userDao;
 @Service
 public class StorageQuotaService {
 
-    public static final long QUOTA_PER_USER_BYTES = userStorageAllocationBean.QUOTA_10GB_BYTES; // 10 GB
+    public static final long QUOTA_PER_USER_BYTES = userStorageAllocationBean.QUOTA_10GB_BYTES;
+
+    @Value("${filetransfer.storage.quota-gb:10}")
+    private long configuredQuotaGb;
+
+    private long quotaBytes() {
+        return Math.max(1, configuredQuotaGb) * 1024L * 1024L * 1024L;
+    }
 
     @Autowired
     private StorageService storageService;
@@ -37,7 +45,9 @@ public class StorageQuotaService {
      */
     public userStorageAllocationBean getUserStorageAllocation(String usernameOrEmail) {
         if (usernameOrEmail == null || usernameOrEmail.isBlank()) {
-            return new userStorageAllocationBean("Guest", "Guest User", "", 0, 0);
+            userStorageAllocationBean guest = new userStorageAllocationBean("Guest", "Guest User", "", 0, 0);
+            guest.setQuotaBytes(quotaBytes());
+            return guest;
         }
 
         userBean user = userdao.getUserByUsername(usernameOrEmail);
@@ -89,7 +99,9 @@ public class StorageQuotaService {
             System.err.println("[STORAGE QUOTA] Error calculating storage for " + username + ": " + e.getMessage());
         }
 
-        return new userStorageAllocationBean(username, fullname, email, usedBytes, fileCount);
+        userStorageAllocationBean allocation = new userStorageAllocationBean(username, fullname, email, usedBytes, fileCount);
+        allocation.setQuotaBytes(quotaBytes());
+        return allocation;
     }
 
     /**
@@ -134,7 +146,7 @@ public class StorageQuotaService {
      */
     public boolean hasSufficientQuota(String usernameOrEmail, long incomingBytes) {
         userStorageAllocationBean alloc = getUserStorageAllocation(usernameOrEmail);
-        return (alloc.getUsedBytes() + incomingBytes) <= QUOTA_PER_USER_BYTES;
+        return (alloc.getUsedBytes() + incomingBytes) <= quotaBytes();
     }
 
     /**

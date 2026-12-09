@@ -34,6 +34,20 @@ Secure file-transfer portal for the National Centre for Sustainable Coastal Mana
 
 ## Configuration
 
+### Company handoff and customization
+
+For a new organization, copy `.env.example` into the deployment environment and change the company values first. The React workspace reads branding from `/api/config`, so the organization name, subtitle, short name, and product name can be changed without editing page components. Replace the images in `frontend/public/branding/` with the organization’s approved logo and marks, keeping the same filenames or updating the paths in `frontend/src/App.tsx` and the share template.
+
+Recommended production values to review:
+
+- `APP_BASE_URL`, `COMPANY_SHORT_NAME`, `COMPANY_NAME`, `COMPANY_SUBTITLE`, and `PRODUCT_NAME`
+- `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, and `DB_PASSWORD`
+- `FILETRANSFER_UPLOAD_DIR` and `STORAGE_QUOTA_GB`
+- `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, and `MAIL_PASSWORD`
+- `JWT_SECRET`, `APP_OAUTH_ENABLED`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`
+
+Keep secrets in Render environment variables, a secret manager, or the host environment. Do not put real passwords, app passwords, OAuth secrets, or API tokens in `.env.example`, Git, or templates.
+
 Set database and security values as environment variables before starting the server:
 
 ```powershell

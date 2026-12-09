@@ -61,6 +61,18 @@ public class filetransferController {
     @Value("${app.oauth.enabled:false}")
     private boolean oauthEnabled;
 
+    @Value("${app.company.short-name:NCSCM}")
+    private String companyShortName;
+
+    @Value("${app.company.name:National Centre for Sustainable Coastal Management}")
+    private String companyName;
+
+    @Value("${app.company.subtitle:Ministry of Environment, Forest and Climate Change, Government of India}")
+    private String companySubtitle;
+
+    @Value("${app.company.product-name:NCSCM File Transfer}")
+    private String productName;
+
     @RequestMapping("/")
     public String root() {
         return "redirect:/dashboard";
@@ -157,6 +169,17 @@ public class filetransferController {
             payload.put("storage", storageQuotaService.getUserStorageAllocation(user.getUsername()));
         }
         return payload;
+    }
+
+    @RequestMapping("/api/config")
+    @ResponseBody
+    public Map<String, Object> companyConfig() {
+        Map<String, Object> config = new LinkedHashMap<>();
+        config.put("shortName", companyShortName);
+        config.put("name", companyName);
+        config.put("subtitle", companySubtitle);
+        config.put("productName", productName);
+        return config;
     }
 
     @RequestMapping("/api/transfers")

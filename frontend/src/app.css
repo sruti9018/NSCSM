@@ -23,3 +23,5 @@ button, input, textarea, select { font: inherit; }
 .dropzone:hover, .dropzone.dragging { border-color: var(--kortix-blue); background: color-mix(in oklch, var(--kortix-blue) 5%, transparent); }
 input[type="datetime-local"], input[type="date"], input[type="time"] { color-scheme: light; accent-color: var(--kortix-blue); }
 input[type="datetime-local"]::-webkit-calendar-picker-indicator, input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webkit-calendar-picker-indicator { opacity: .65; cursor: pointer; filter: saturate(.7); }
+/* Upload form order: delivery fields first, file selection second. */
+form.grid > .flex.flex-col.gap-6 > section { order: 0 !important; }

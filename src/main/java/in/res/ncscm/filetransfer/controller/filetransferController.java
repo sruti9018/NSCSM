@@ -58,6 +58,9 @@ public class filetransferController {
     @Value("${spring.security.oauth2.client.registration.google.client-id:not-configured}")
     private String googleClientId;
 
+    @Value("${app.oauth.enabled:false}")
+    private boolean oauthEnabled;
+
     @RequestMapping("/")
     public String root() {
         return "redirect:/dashboard";
@@ -339,6 +342,20 @@ public class filetransferController {
     public String login(Model model, @org.springframework.web.bind.annotation.RequestParam(value = "next", required = false) String next) {
         String target = (next == null || next.isBlank()) ? "" : "?next=" + java.net.URLEncoder.encode(next, java.nio.charset.StandardCharsets.UTF_8);
         return "redirect:/app/index.html#/login" + target;
+    }
+
+    /**
+     * Keep the demo profile from falling through to a Whitelabel 404. In a
+     * configured production profile Spring Security handles this path before
+     * MVC and starts the real Google OAuth flow. The local demo profile gives
+     * the presenter a clear return to the login page instead.
+     */
+    @RequestMapping("/oauth2/authorization/google")
+    public String googleAuthorization() {
+        if (!oauthEnabled) {
+            return "redirect:/app/index.html#/login?oauthError=google-not-configured";
+        }
+        return "redirect:/login";
     }
 
     @RequestMapping("/register")

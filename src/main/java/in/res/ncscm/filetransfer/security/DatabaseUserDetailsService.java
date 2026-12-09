@@ -10,7 +10,7 @@ import in.res.ncscm.filetransfer.bean.userBean;
 import in.res.ncscm.filetransfer.dao.userDao;
 
 /**
- * Loads the local username/password account for Spring Security's form login.
+ * Loads the local username/email and password account for Spring Security's form login.
  */
 @Service
 public class DatabaseUserDetailsService implements UserDetailsService {
@@ -25,7 +25,10 @@ public class DatabaseUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         userBean user = userdao.getUserByUsername(username);
         if (user == null) {
-            throw new UsernameNotFoundException("No user found with username '" + username + "'");
+            user = userdao.getUserByEmail(username);
+        }
+        if (user == null) {
+            throw new UsernameNotFoundException("No user found with username or email '" + username + "'");
         }
 
         return User.withUsername(user.getUsername())

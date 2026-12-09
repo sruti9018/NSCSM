@@ -64,6 +64,11 @@ public class EmailService {
 
         String htmlBody = renderTemplate(uploadForm, fileNames);
 
+        String[] toRecipients = parseEmailAddresses(uploadForm.getEmailto());
+        if (toRecipients.length == 0) {
+            throw new MessagingException("At least one recipient email address is required");
+        }
+
         MimeMessage message = mailSender.createMimeMessage();
         // Link-only notification: uploaded files must never be MIME attachments.
         MimeMessageHelper helper = new MimeMessageHelper(message, false, "UTF-8");
@@ -74,12 +79,7 @@ public class EmailService {
         helper.setFrom(fromEmail);
 
         // Parse and support multiple Primary Recipients (To)
-        String[] toRecipients = parseEmailAddresses(uploadForm.getEmailto());
-        if (toRecipients.length > 0) {
-            helper.setTo(toRecipients);
-        } else {
-            helper.setTo(uploadForm.getEmailto());
-        }
+        helper.setTo(toRecipients);
 
         // Parse and support multiple Carbon Copy (CC) recipients
         String[] ccRecipients = parseEmailAddresses(uploadForm.getEmailcc());
@@ -402,7 +402,7 @@ public class EmailService {
         String shareLink = baseUrl + "/share/" + (shareToken == null ? "" : shareToken);
 
         return tmpl.replace("{{SUBJECT}}", esc(form.getSubjectto()))
-                   .replace("{{FROM_EMAIL}}", esc(form.getFromEmail()))
+                   .replace("{{FROM_EMAIL}}", esc(fromEmail))
                    .replace("{{TO_BADGES}}", toBadges.toString())
                    .replace("{{CC_ROW}}", ccRow)
                    .replace("{{BCC_ROW}}", bccRow)

@@ -15,9 +15,22 @@ public class EmailJmsProducer {
     private JmsTemplate jmsTemplate;
 
     public void sendEmailToQueue(uploadFormBean uploadForm, List<String> fileNameList, List<String> filePathList) {
+        sendEmailToQueue(uploadForm, fileNameList, filePathList, 0);
+    }
+
+    public void sendEmailToQueue(uploadFormBean uploadForm, List<String> fileNameList, List<String> filePathList, long delayMinutes) {
         EmailTransferMessage message = new EmailTransferMessage(uploadForm, fileNameList, filePathList);
         System.out.println("[JMS PRODUCER] Enqueueing email transfer notification for recipient: " + uploadForm.getEmailto());
-        jmsTemplate.convertAndSend(JmsConfig.EMAIL_QUEUE, message);
+        if (delayMinutes > 0) {
+            long deliveryAt = System.currentTimeMillis() + (delayMinutes * 60_000L);
+            jmsTemplate.convertAndSend(JmsConfig.EMAIL_QUEUE, message, outbound -> {
+                outbound.setLongProperty("_AMQ_SCHED_DELIVERY", deliveryAt);
+                return outbound;
+            });
+            System.out.println("[JMS PRODUCER] Email scheduled in " + delayMinutes + " minute(s)");
+        } else {
+            jmsTemplate.convertAndSend(JmsConfig.EMAIL_QUEUE, message);
+        }
         System.out.println("[JMS PRODUCER] Message successfully sent to queue: " + JmsConfig.EMAIL_QUEUE);
     }
 }

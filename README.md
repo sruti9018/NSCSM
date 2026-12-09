@@ -45,6 +45,8 @@ $env:DB_PASSWORD = "your-database-password"
 $env:JWT_SECRET = "replace-with-a-long-random-secret"
 ```
 
+`DB_PASSWORD` must be set in the same environment that starts Spring Boot; it defaults to an empty password. If MySQL requires a password and this variable is missing or incorrect, the application cannot connect. Sign in with the registered username or work email. A new database has no user accounts, so register an account before signing in.
+
 For production, configure mail settings through environment-backed properties and rotate any credentials used during development. Do not commit passwords, OAuth secrets, or mail app passwords.
 
 The default upload directory is `C:\uploads\`. Change `filetransfer.storage.upload-dir` in `src/main/resources/application.properties` if required. The application process needs permission to create, read, and delete files there.

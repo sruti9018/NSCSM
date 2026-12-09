@@ -121,8 +121,22 @@ public class uploadFormDao {
             ps.setString(15, shareToken);
             return ps;
         }, keyHolder);
-        if (keyHolder.getKey() != null) {
-            int newId = keyHolder.getKey().intValue();
+        Number generatedId = null;
+        try {
+            generatedId = keyHolder.getKey();
+        } catch (org.springframework.dao.InvalidDataAccessApiUsageException ignored) {
+            // H2 returns the generated ID together with generated timestamp
+            // columns. Select the primary-key entry instead of failing the
+            // entire upload after the row has already been inserted.
+            java.util.Map<String, Object> keys = keyHolder.getKeys();
+            if (keys != null) {
+                Object id = keys.get("id");
+                if (id == null) id = keys.get("ID");
+                if (id instanceof Number number) generatedId = number;
+            }
+        }
+        if (generatedId != null) {
+            int newId = generatedId.intValue();
             uploadForm.setId(newId);
             uploadForm.setShareToken(shareToken);
             return newId;

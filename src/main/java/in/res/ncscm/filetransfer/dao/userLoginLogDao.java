@@ -78,7 +78,21 @@ public class userLoginLogDao {
                 return ps;
             }, keyHolder);
 
-            Number key = keyHolder.getKey();
+            // H2 can return more than one generated-key column (for example
+            // ID plus the generated timestamp). getKey() then throws even
+            // though the insert succeeded. Prefer the primary-key entry and
+            // fall back safely when a driver does not expose generated keys.
+            Number key = null;
+            try {
+                key = keyHolder.getKey();
+            } catch (org.springframework.dao.InvalidDataAccessApiUsageException ignored) {
+                java.util.Map<String, Object> keys = keyHolder.getKeys();
+                if (keys != null) {
+                    Object id = keys.get("id");
+                    if (id == null) id = keys.get("ID");
+                    if (id instanceof Number number) key = number;
+                }
+            }
             return (key != null) ? key.intValue() : 0;
         } catch (Exception e) {
             System.err.println("[LOGIN LOGS] Error recording login event: " + e.getMessage());

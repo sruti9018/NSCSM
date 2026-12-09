@@ -113,8 +113,9 @@ public class fileUploadController {
             }
         }
         model.addAttribute("registeredEmails", registeredEmails);
-        String defaultReceiver = (!registeredEmails.isEmpty()) ? registeredEmails.get(0) : "";
-        model.addAttribute("defaultReceiverEmail", defaultReceiver);
+        // Recipients must be entered deliberately by the sender; never prefill a
+        // database/demo address into the delivery form.
+        model.addAttribute("defaultReceiverEmail", "");
 
         return "uploadform";
     }   
@@ -150,8 +151,9 @@ public class fileUploadController {
             }
         }
         model.addAttribute("registeredEmails", registeredEmails);
-        String defaultReceiver = (!registeredEmails.isEmpty()) ? registeredEmails.get(0) : "";
-        model.addAttribute("defaultReceiverEmail", defaultReceiver);
+        // Recipients must be entered deliberately by the sender; never prefill a
+        // database/demo address into the delivery form.
+        model.addAttribute("defaultReceiverEmail", "");
 
         return "multipleupload";
     }
@@ -160,6 +162,8 @@ public class fileUploadController {
     public String uploadFormSubmit(@ModelAttribute uploadFormBean uploadForm, 
                                    @RequestParam(value = "file", required = false) MultipartFile file,
                                    @RequestParam(value = "files", required = false) MultipartFile[] files,
+                                   @RequestParam(value = "scheduleDelayMinutes", required = false, defaultValue = "0") long scheduleDelayMinutes,
+                                   @RequestParam(value = "scheduleAt", required = false, defaultValue = "") String scheduleAt,
                                    RedirectAttributes redirectAttributes,
                                    HttpServletRequest request) throws MessagingException {   
         
@@ -281,7 +285,13 @@ public class fileUploadController {
 
             // Enqueue email transfer notification to JMS Queue (asynchronous worker processing)
             try {
-                emailJmsProducer.sendEmailToQueue(uploadForm, fileNameList, filePathList);
+                long effectiveDelay = Math.max(0, scheduleDelayMinutes);
+                if ("custom".equalsIgnoreCase(scheduleAt) == false && scheduleAt != null && !scheduleAt.isBlank()) {
+                    try {
+                        effectiveDelay = Math.max(0, java.time.Duration.between(java.time.LocalDateTime.now(), java.time.LocalDateTime.parse(scheduleAt)).toMinutes());
+                    } catch (Exception ignored) { }
+                }
+                emailJmsProducer.sendEmailToQueue(uploadForm, fileNameList, filePathList, effectiveDelay);
                 System.out.println("[EMAIL JMS] Enqueued transfer notification to JMS broker for: " + uploadForm.getEmailto());
             } catch (Exception ex) {
                 System.err.println("[EMAIL JMS ERROR] Failed to enqueue to JMS, falling back to direct delivery: " + ex.getMessage());
@@ -321,9 +331,11 @@ public class fileUploadController {
     public String multipleUploadSubmit(@ModelAttribute uploadFormBean uploadForm, 
                                        @RequestParam(value = "files", required = false) MultipartFile[] files,
                                        @RequestParam(value = "file", required = false) MultipartFile file,
+                                       @RequestParam(value = "scheduleDelayMinutes", required = false, defaultValue = "0") long scheduleDelayMinutes,
+                                       @RequestParam(value = "scheduleAt", required = false, defaultValue = "") String scheduleAt,
                                        RedirectAttributes redirectAttributes,
                                        HttpServletRequest request) throws MessagingException {
-        return uploadFormSubmit(uploadForm, file, files, redirectAttributes, request);
+        return uploadFormSubmit(uploadForm, file, files, scheduleDelayMinutes, scheduleAt, redirectAttributes, request);
     }
 
     @RequestMapping("/viewfile")
